@@ -17,11 +17,13 @@
   retouch.setAttribute('aria-hidden', 'true');
   // Only these two local areas consume the generated retouch. All other artwork stays original.
   retouch.style.maskImage = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1585 992"><defs><filter id="edge"><feGaussianBlur stdDeviation="2.5"/></filter></defs><g fill="white" filter="url(#edge)"><rect x="376" y="302" width="151" height="253" rx="15"/><path d="M847 600H886L902 674H849Z"/></g></svg>`);
-  retouch.src = '局部修订20261201/吉祥物局部修正_v01.png';
+  retouch.fetchPriority = 'low';
+  retouch.src = 'opening-assets/mascot-retouch.webp';
   host.append(retouch);
 
   const neckImage = new Image();
-  neckImage.src = '局部修订20261201/中间颈肩平缓曲线_v02.png';
+  neckImage.fetchPriority = 'low';
+  neckImage.src = 'opening-assets/mascot-neck.webp';
   const neckCanvas = document.createElement('canvas');
   neckCanvas.className = 'home-mascot-retouch';
   neckCanvas.width = 1585;
