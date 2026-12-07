@@ -5,7 +5,8 @@
   const eighthNote = 17 / 48;
   const chordOffsets = [0, -5, -3, -7, 0, -5];
   const handoffKey = 'liuhen-opening-score-handoff-v1';
-  let bundle;
+  const bundleUrls = { opening: 'continuous-score-opening.js', later: 'continuous-score-later.js' };
+  const bundles = new Map();
 
   function takeOpeningHandoff() {
     try {
@@ -16,15 +17,16 @@
     } catch { return null; }
   }
 
-  function loadBundle() {
-    return bundle ||= new Promise((resolve, reject) => {
+  function loadBundle(group) {
+    if (!bundles.has(group)) bundles.set(group, new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = new URL('continuous-audio.js?v=20261205-opening-recall', scriptBase);
+      script.src = new URL(bundleUrls[group], scriptBase);
       script.fetchPriority = 'low';
-      script.onload = () => resolve(window.ContinuousStoryAudio);
+      script.onload = () => resolve(window.ContinuousStoryAudioParts[group]);
       script.onerror = () => reject(new Error('Continuous score failed to load'));
       document.head.append(script);
-    });
+    }));
+    return bundles.get(group);
   }
 
   function ramp(param, value, time, speed) {
@@ -65,14 +67,15 @@
     let waiting = false;
     let volume = 1;
     let stopTimer;
-    let cueBuffer, scoreStarted, cue, scoreLoading;
+    let cueBuffer, scoreStarted, scoreDuration, cue, scoreLoading, laterLoading, recallPending;
     const openingHandoff = takeOpeningHandoff();
 
     function mix() {
       if (!channels) return;
+      const audibleStage = !target || channels[target + 1] ? target : 0;
       const time = context.currentTime;
       channels.forEach((channel, index) => {
-        const level = index === 1 ? bedLevels[target] : Number(index === (target ? target + 1 : 0));
+        const level = index === 1 ? bedLevels[audibleStage] : Number(index === (audibleStage ? audibleStage + 1 : 0));
         ramp(channel.gain, level, time, .26);
       });
     }
@@ -86,7 +89,9 @@
     }
 
     function playRecallCue() {
-      if (!cueBuffer || !allowed || context.state !== 'running') return;
+      if (!allowed || context?.state !== 'running') return;
+      if (!cueBuffer) { recallPending = true; return; }
+      recallPending = false;
       stopCue();
       const next = Math.max(0, Math.ceil((context.currentTime + .016 - scoreStarted) / eighthNote));
       const transposition = chordOffsets[Math.floor(next / 8) % chordOffsets.length];
@@ -125,6 +130,7 @@
         if (context.state === 'running' && allowed) {
           ramp(master.gain, volume, context.currentTime, .045);
           startScore();
+          if (target) startLaterScore();
         }
         onChange();
       });
@@ -134,35 +140,53 @@
     function startScore() {
       if (scoreLoading || failed) return;
       scoreLoading = true;
-      loadBundle().then(async data => {
+      loadBundle('opening').then(async data => {
         // Keep the six decoded buffers small while the live context uses the
         // device's own output rate. The entire score is well below 12 kHz.
         const decoder = new OfflineAudioContext(2, 1, 24000);
         const decode = name => decoder.decodeAudioData(
           Uint8Array.from(atob(data[name]), byte => byte.charCodeAt(0)).buffer
         );
-        const buffers = await Promise.all(names.map(name => decode(name).then(smoothLoop)));
-        cueBuffer = await decode('recallEntry');
-        if (buffers.some(buffer => buffer.length !== buffers[0].length)) {
-          throw new Error('Continuous stems are not aligned');
-        }
+        const buffers = await Promise.all(names.slice(0, 2).map(name => decode(name).then(smoothLoop)));
         const start = context.currentTime + .06;
-        const duration = buffers[0].duration;
+        scoreDuration = buffers[0].duration;
         const offset = openingHandoff
-          ? (openingHandoff.phase + Math.max(0, Date.now() - openingHandoff.at) / 1000 + .06) % duration
+          ? (openingHandoff.phase + Math.max(0, Date.now() - openingHandoff.at) / 1000 + .06) % scoreDuration
           : 0;
         scoreStarted = start - offset;
         channels = buffers.map((buffer, index) => {
-          const source = context.createBufferSource();
-          source.buffer = buffer;
-          source.loop = true;
-          const channel = context.createGain();
-          channel.gain.value = index === 1 ? bedLevels[target] : Number(index === (target ? target + 1 : 0));
-          source.connect(channel).connect(master);
-          source.start(start, offset);
-          return channel;
+          return startStem(buffer, start, offset, index === 1 ? bedLevels[0] : 1);
         });
+        if (target) startLaterScore();
         onChange();
+      }).catch(useFallback);
+    }
+
+    function startStem(buffer, start, offset, level) {
+      if (buffer.duration !== scoreDuration) throw new Error('Continuous stems are not aligned');
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      const channel = context.createGain();
+      channel.gain.value = level;
+      source.connect(channel).connect(master);
+      source.start(start, offset);
+      return channel;
+    }
+
+    function startLaterScore() {
+      if (!channels || !allowed || laterLoading || failed) return;
+      laterLoading = true;
+      loadBundle('later').then(async data => {
+        const decoder = new OfflineAudioContext(2, 1, 24000);
+        const decode = name => decoder.decodeAudioData(Uint8Array.from(atob(data[name]), byte => byte.charCodeAt(0)).buffer);
+        const buffers = await Promise.all(names.slice(2).map(name => decode(name).then(smoothLoop)));
+        cueBuffer = await decode('recallEntry');
+        const start = context.currentTime + .06;
+        const offset = (start - scoreStarted) % scoreDuration;
+        buffers.forEach((buffer, index) => { channels[index + 2] = startStem(buffer, start, offset, 0); });
+        mix();
+        if (target === 4 && recallPending) playRecallCue();
       }).catch(useFallback);
     }
 
@@ -183,7 +207,8 @@
         target = stage;
         if (failed) failed.setStage(stage);
         else {
-          if (stage !== 4) stopCue();
+          if (stage !== 4) { recallPending = false; stopCue(); }
+          if (stage) startLaterScore();
           mix();
           if (previous === 3 && stage === 4) playRecallCue();
         }
@@ -216,6 +241,7 @@
         }
         if (context.state === 'running') {
           if (changed) ramp(master.gain, volume, context.currentTime, .045);
+          if (target) startLaterScore();
           return;
         }
         if (attempted) return;

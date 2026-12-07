@@ -39,6 +39,22 @@ const sceneBackgrounds = {
   night: { label: '夜晚', visualTime: '23:00', cupLevel: 'empty', light: 'assets/images/backgrounds/layered/desk-light-night-2300-v01.webp', cup: 'assets/images/interactions/cup/cup-empty-night-v06.webp', atmosphere: 'assets/images/backgrounds/layered/desk-night-atmosphere-v01.webp' }
 };
 const sceneBaseImage = 'assets/images/backgrounds/layered/desk-base-neutral-v01.webp';
+let openingRoomWarmed = false;
+function warmOpeningRoom() {
+  if (openingRoomWarmed) return;
+  openingRoomWarmed = true;
+  const blinds = 'assets/images/ui/window-blinds/layers/';
+  for (const image of [sceneBaseImage, sceneBackgrounds.morning.light,
+    blinds + 'WB-02_closed-slats-body.webp', blinds + 'WB-01_fixed-window-frame.webp',
+    blinds + 'WB-04_pull-cord-handle.webp']) {
+    const preload = document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'image';
+    preload.fetchPriority = 'low';
+    preload.href = image;
+    document.head.append(preload);
+  }
+}
 const homeModules = {
   audio: {
     kicker: 'AUDIO · 彩蛋实验', title: '人声与AI音频对比',
@@ -285,6 +301,7 @@ function showOpeningBriefingPage(step) {
   if (!pages) return false;
   const next = Number(pages.dataset.briefingPage) + step;
   if (next < 0 || next > 2) return false;
+  if (next === 1) warmOpeningRoom();
   pages.dataset.briefingPage = String(next);
   const isGameplay = next === 2;
   pages.querySelectorAll('.briefing-page').forEach((page, index) => {

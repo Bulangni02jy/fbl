@@ -99,7 +99,7 @@
      </div>
     </div>
    </article></div>
-   <footer class="ve-footer"><button type="button" class="ve-link ve-back">返回客户聊天</button><button type="button" class="ve-link ve-record-button">查看本次记录 ↗</button><button type="button" class="ve-link ve-materials">回看探索记录 ↗</button><button type="button" class="ve-link ve-restart">重新体验 ↗</button></footer><img class="ve-mascot" src="assets/ending/mascot.png" alt="陪你回看创作的吉祥物">`;
+   <footer class="ve-footer"><button type="button" class="ve-link ve-back">返回客户聊天</button><button type="button" class="ve-link ve-record-button">查看本次记录 ↗</button><button type="button" class="ve-link ve-materials">回看探索记录 ↗</button><button type="button" class="ve-link ve-restart">重新体验 ↗</button></footer><img class="ve-mascot" src="assets/ending/mascot.png" loading="lazy" alt="陪你回看创作的吉祥物">`;
   document.querySelector('main').append(root);dialog=el('dialog','ve-modal');dialog.setAttribute('aria-label','结局详细记录');document.body.append(dialog);
   $('.ve-garden-entry').onclick=openGarden;
   $('.ve-next-overview').onclick=()=>{
