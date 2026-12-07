@@ -2105,7 +2105,7 @@ function openObject(objectKey) {
   state.revisionLogOpen = false;
   if (!state.visitedObjects.includes(objectKey)) state.visitedObjects.push(objectKey);
   if (objectKey === 'polaroid') state.polaroidFocused = false;
-  render(); window.requestAnimationFrame(() => document.querySelector('.object-plane-close')?.focus());
+  render(); window.requestAnimationFrame(() => document.querySelector('.object-plane-close')?.focus({ preventScroll: true }));
 }
 function finishPlaneExit(goToChoice = false) {
   const previousObject = state.activeObject || state.lastObject;
@@ -2115,7 +2115,7 @@ function finishPlaneExit(goToChoice = false) {
   if (goToChoice) window.requestAnimationFrame(() => document.querySelector('.choice-button')?.focus());
   else if (state.storyStep === 'explore') {
     scheduleHotspotHint();
-    window.requestAnimationFrame(() => document.querySelector(`[data-action="open-object-${previousObject}"]`)?.focus());
+    window.requestAnimationFrame(() => document.querySelector(`[data-action="open-object-${previousObject}"]`)?.focus({ preventScroll: true }));
   } else focusReading();
 }
 function exitObjectPlane(goToChoice = false) {
