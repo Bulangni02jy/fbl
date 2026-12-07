@@ -1,6 +1,6 @@
 /* The materials live inside the original blind aperture. No page-side drawer. */
 #materialsDrawer.material-board{position:absolute;inset:auto;top:6.9479%;left:3.5952%;width:92.8096%;height:89.206%;z-index:6;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;isolation:isolate;background:#dce0ed;color:#59536d;container-type:size;box-shadow:none;max-width:none;max-height:none}
-.material-board::before{content:"";position:absolute;inset:-12px;z-index:-1;background:linear-gradient(#e9e5f2a3,#dbe1efbd),url("../03素材与提示词/影像/场景光照V04/studio_morning_v04.png") center/cover;filter:blur(5px) saturate(.65)}
+.material-board::before{content:"";position:absolute;inset:-12px;z-index:-1;background:linear-gradient(#e9e5f2a3,#dbe1efbd),url("../03素材与提示词/影像/场景光照V04/studio_morning_v04.webp") center/cover;filter:blur(5px) saturate(.65)}
 .material-board .materials-head{position:absolute;top:7%;left:4%;right:4%;display:flex;justify-content:space-between;align-items:start;padding:0;border:0;background:none;gap:12px}
 .materials-head h2{font-weight:400;font-size:clamp(12px,1.25vw,21px);letter-spacing:.12em;margin:0 0 5px}.materials-head p{font-size:clamp(9px,.75vw,12px);margin:0;color:#8a7e98}
 .material-board button{font:inherit;font-size:clamp(10px,.85vw,14px);color:#746583;border:1px solid #fff9;background:#faf7fdba;border-radius:999px;padding:7px 13px}
@@ -72,7 +72,7 @@ body.materials-open .explore-stage *{visibility:hidden!important}
 
 /* Readable material notes and a permanent clear area for the foreground mascot. */
 #materialsDrawer.material-board{color:#45445d;background:#eef0f7}
-.material-board::before{background:linear-gradient(#edf0f7ed,#e9e7f3f2),url("../03素材与提示词/影像/场景光照V04/studio_morning_v04.png") center/cover}
+.material-board::before{background:linear-gradient(#edf0f7ed,#e9e7f3f2),url("../03素材与提示词/影像/场景光照V04/studio_morning_v04.webp") center/cover}
 .material-board .materials-head h2{color:#44435e}.material-board .materials-head p,.material-board #missingItems{color:#625971}
 #materialDetails{background:#fffdf8f5;border:1px solid #dcd6e6;border-radius:5px;padding:14px 16px;max-height:56%;box-sizing:border-box}
 #materialDetails h3{color:#574a6b}#materialDetails p,#materialDetails .detail-unknown p{color:#49445a}

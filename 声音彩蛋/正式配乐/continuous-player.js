@@ -20,6 +20,7 @@
     return bundle ||= new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = new URL('continuous-audio.js?v=20261205-opening-recall', scriptBase);
+      script.fetchPriority = 'low';
       script.onload = () => resolve(window.ContinuousStoryAudio);
       script.onerror = () => reject(new Error('Continuous score failed to load'));
       document.head.append(script);
@@ -64,7 +65,7 @@
     let waiting = false;
     let volume = 1;
     let stopTimer;
-    let cueBuffer, scoreStarted, cue;
+    let cueBuffer, scoreStarted, cue, scoreLoading;
     const openingHandoff = takeOpeningHandoff();
 
     function mix() {
@@ -121,9 +122,18 @@
       master.connect(context.destination);
       context.addEventListener('statechange', () => {
         waiting = allowed && context.state !== 'running';
-        if (context.state === 'running' && allowed) ramp(master.gain, volume, context.currentTime, .045);
+        if (context.state === 'running' && allowed) {
+          ramp(master.gain, volume, context.currentTime, .045);
+          startScore();
+        }
         onChange();
       });
+      if (context.state === 'running') startScore();
+    }
+
+    function startScore() {
+      if (scoreLoading || failed) return;
+      scoreLoading = true;
       loadBundle().then(async data => {
         // Keep the six decoded buffers small while the live context uses the
         // device's own output rate. The entire score is well below 12 kHz.

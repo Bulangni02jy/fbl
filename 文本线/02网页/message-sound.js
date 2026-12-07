@@ -12,9 +12,9 @@
   const choiceFinalTick = new Audio(new URL('assets/audio/choice-countdown-final.wav', document.currentScript.src));
   // Ring source: Universfield, https://pixabay.com/sound-effects/film-special-effects-incoming-phone-call-152490/
   const deadlineCall = new Audio(new URL('assets/audio/editor-deadline-call-v01.wav', document.currentScript.src));
-  deadlineCall.preload = enabled ? 'auto' : 'none';
+  deadlineCall.preload = 'none';
   const polaroidWipe = new Audio(new URL('assets/audio/polaroid-wipe.wav?v=gentle-stroke', document.currentScript.src));
-  editorSend.preload = deliverySent.preload = choiceTick.preload = choiceFinalTick.preload = polaroidWipe.preload = enabled ? 'auto' : 'none';
+  editorSend.preload = deliverySent.preload = choiceTick.preload = choiceFinalTick.preload = polaroidWipe.preload = 'none';
   const blindOpen = new Audio(new URL('assets/audio/blind-open.wav', document.currentScript.src));
   const blindClose = new Audio(new URL('assets/audio/blind-close.wav', document.currentScript.src));
   blindOpen.preload = blindClose.preload = enabled ? 'auto' : 'none';
@@ -23,10 +23,10 @@
   const briefingPageTurn = new Audio(new URL('assets/audio/briefing-page-turn.wav', document.currentScript.src));
   briefingPageTurn.preload = enabled ? 'auto' : 'none';
   const notebookPageTurn = new Audio(new URL('assets/audio/notebook-page-turn.wav', document.currentScript.src));
-  notebookPageTurn.preload = enabled ? 'auto' : 'none';
+  notebookPageTurn.preload = 'none';
   // Mixkit #2376, Short pencil writing. Keep the original; slow playback without lowering pitch.
   const notebookWriting = new Audio(new URL('assets/audio/notebook-pencil-writing-mixkit-2376.wav', document.currentScript.src));
-  notebookWriting.preload = enabled ? 'auto' : 'none';
+  notebookWriting.preload = 'none';
   notebookWriting.playbackRate = 0.85;
   notebookWriting.preservesPitch = true;
   const music = window.createStoryMusic(new URL('assets/audio/window-theme-loop.wav', document.currentScript.src), syncButtons);
@@ -165,7 +165,6 @@
     enabled = !enabled;
     try { localStorage.setItem(preference, enabled ? 'on' : 'off'); } catch {}
     audio.preload = enabled ? 'auto' : 'none';
-    deadlineCall.preload = enabled ? 'auto' : 'none';
     if (!enabled) {
       music.clearWaiting();
       audio.pause();

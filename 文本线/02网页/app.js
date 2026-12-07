@@ -29,15 +29,16 @@ const state = createInitialState();
 let pressureTimer = null;
 let polaroidWipeTimer = null;
 let pressureLastAt = 0;
+let sceneImagesWaitStarted = null;
 const sceneTimeOrder = ['morning', 'noon', 'afternoon', 'evening', 'night'];
 const sceneBackgrounds = {
-  morning: { label: '上午', visualTime: '08:45', cupLevel: 'current', light: 'assets/images/backgrounds/layered/desk-light-morning-0845-v01.png', cup: '' },
-  noon: { label: '中午', visualTime: '12:00', cupLevel: 'current', light: 'assets/images/backgrounds/layered/desk-light-noon-1200-v01.png', cup: '' },
-  afternoon: { label: '下午', visualTime: '15:30', cupLevel: 'lower', light: 'assets/images/backgrounds/layered/desk-light-afternoon-1530-v01.png', cup: 'assets/images/interactions/cup/cup-lower-afternoon-v02.png' },
-  evening: { label: '黄昏', visualTime: '18:30', cupLevel: 'lower', light: 'assets/images/backgrounds/layered/desk-light-dusk-1830-v01.png', cup: 'assets/images/interactions/cup/cup-lower-dusk-v02.png' },
-  night: { label: '夜晚', visualTime: '23:00', cupLevel: 'empty', light: 'assets/images/backgrounds/layered/desk-light-night-2300-v01.png', cup: 'assets/images/interactions/cup/cup-empty-night-v06.png', atmosphere: 'assets/images/backgrounds/layered/desk-night-atmosphere-v01.png' }
+  morning: { label: '上午', visualTime: '08:45', cupLevel: 'current', light: 'assets/images/backgrounds/layered/desk-light-morning-0845-v01.webp', cup: '' },
+  noon: { label: '中午', visualTime: '12:00', cupLevel: 'current', light: 'assets/images/backgrounds/layered/desk-light-noon-1200-v01.webp', cup: '' },
+  afternoon: { label: '下午', visualTime: '15:30', cupLevel: 'lower', light: 'assets/images/backgrounds/layered/desk-light-afternoon-1530-v01.webp', cup: 'assets/images/interactions/cup/cup-lower-afternoon-v02.webp' },
+  evening: { label: '黄昏', visualTime: '18:30', cupLevel: 'lower', light: 'assets/images/backgrounds/layered/desk-light-dusk-1830-v01.webp', cup: 'assets/images/interactions/cup/cup-lower-dusk-v02.webp' },
+  night: { label: '夜晚', visualTime: '23:00', cupLevel: 'empty', light: 'assets/images/backgrounds/layered/desk-light-night-2300-v01.webp', cup: 'assets/images/interactions/cup/cup-empty-night-v06.webp', atmosphere: 'assets/images/backgrounds/layered/desk-night-atmosphere-v01.webp' }
 };
-const sceneBaseImage = 'assets/images/backgrounds/layered/desk-base-neutral-v01.png';
+const sceneBaseImage = 'assets/images/backgrounds/layered/desk-base-neutral-v01.webp';
 const homeModules = {
   audio: {
     kicker: 'AUDIO · 彩蛋实验', title: '人声与AI音频对比',
@@ -326,7 +327,8 @@ function renderText() {
   if (state.storyStep === 'final') return renderFinalAnalysis();
   const entry = getEntry();
   const visuals = sceneVisuals();
-  const sceneBackgroundHtml = Object.entries(sceneBackgrounds).map(([key, scene]) => {
+  const sceneBackgroundHtml = sceneLayersForRender().map(key => {
+    const scene = sceneBackgrounds[key];
     const visual = visuals[key] || { opacity: 0, zIndex: 0 };
     return `<div class="scene-background" data-scene-time="${key}" style="opacity:${visual.opacity};z-index:${visual.zIndex}" aria-hidden="true">
       <img src="${sceneBaseImage}" alt=""><img src="${scene.light}" alt="">${scene.cup ? `<img src="${scene.cup}" alt="">` : ''}${scene.atmosphere ? `<img class="night-atmosphere" src="${scene.atmosphere}" alt="">` : ''}
@@ -347,14 +349,14 @@ function renderText() {
       <div class="experience-shell"><div class="story-layout"><div class="story-canvas">
         <div class="scene-window is-${state.storyStep} ${!state.openingComplete ? 'is-opening' : ''} ${state.activeObject ? 'has-object-plane' : ''} ${state.hotspotHintVisible ? 'show-hotspot-hint' : ''} ${state.paused ? 'is-paused' : ''}" data-scene-time="${state.sceneTime}" data-cup-level="${sceneBackgrounds[state.sceneTime].cupLevel}" data-transition-mode="${state.fadeMode}" data-night-holding="${state.nightHolding}" role="group" aria-label="${state.backgroundTransitioning ? `${sceneBackgrounds[state.previousSceneTime].label}逐渐过渡至` : ''}${sceneBackgrounds[state.sceneTime].label}的写作空间">
           ${sceneBackgroundHtml}${computerLightHtml}${timeIntroHtml}${hotspotsHtml}${MASCOT_SYSTEM.render(getMascotContext())}${renderObjectPlane()}
-          <img class="blind-layer blind-layer--open" src="assets/images/ui/window-blinds/layers/WB-03_open-stacked-slats.png" alt="" aria-hidden="true">
+          <img class="blind-layer blind-layer--open" src="assets/images/ui/window-blinds/layers/WB-03_open-stacked-slats.webp" alt="" aria-hidden="true">
           <div class="pause-shutter ${!state.openingComplete || state.paused ? 'is-active' : ''} ${state.paused ? 'is-paused-state' : 'is-entry-state'}" aria-hidden="${!state.openingComplete || state.paused ? 'false' : 'true'}">
-            <img src="assets/images/ui/window-blinds/layers/WB-02_closed-slats-body.png" alt="">
+            <img src="assets/images/ui/window-blinds/layers/WB-02_closed-slats-body.webp" alt="">
             ${state.paused ? `<div class="pause-message" role="status"><strong>已暂停</strong><span>再次拉动右侧拉绳继续</span></div>` : ''}
           </div>
-          <img class="blind-layer blind-layer--frame" src="assets/images/ui/window-blinds/layers/WB-01_fixed-window-frame.png" alt="" aria-hidden="true">
+          <img class="blind-layer blind-layer--frame" src="assets/images/ui/window-blinds/layers/WB-01_fixed-window-frame.webp" alt="" aria-hidden="true">
           <button class="blind-cord-control" data-action="toggle-pause" type="button" aria-label="${!state.openingComplete ? '拉动百叶窗，打开书房' : state.paused ? '拉动百叶窗，继续体验' : '拉动百叶窗，暂停体验'}" aria-pressed="${state.paused}" ${state.blindTransitioning || (!state.openingComplete && !state.briefingDismissed) ? 'disabled' : ''}>
-            <img class="blind-cord" src="assets/images/ui/window-blinds/layers/WB-04_pull-cord-handle.png" alt="">
+            <img class="blind-cord" src="assets/images/ui/window-blinds/layers/WB-04_pull-cord-handle.webp" alt="">
           </button>
         </div>
       </div>${renderInteractionPanel()}</div></div>
@@ -649,10 +651,10 @@ function renderObjectPlane() {
   const object = objectData[state.activeObject];
   let inner = '';
   if (state.activeObject === 'computer') {
-    inner = `<div class="object-plane-art-wrap object-plane-art-wrap--computer"><img class="object-plane-art object-plane-art--computer" src="assets/images/ui/object-planes/final/OP-01_computer-panel_v05.png" alt="完整显示屏与部分键盘的正视电脑界面">${renderComputerScreenUi()}</div>
+    inner = `<div class="object-plane-art-wrap object-plane-art-wrap--computer"><img class="object-plane-art object-plane-art--computer" src="assets/images/ui/object-planes/final/OP-01_computer-panel_v05.webp" alt="完整显示屏与部分键盘的正视电脑界面">${renderComputerScreenUi()}</div>
       `;
   } else if (state.activeObject === 'notebook') {
-    inner = `<div class="object-plane-art-wrap object-plane-art-wrap--notebook" aria-label="写有零散采访记录的打开笔记本"><img class="object-plane-art object-plane-art--notebook" src="assets/images/ui/object-planes/final/OP-02_notebook-panel_v05.png" alt="以平面图形式完整展开的笔记本">${renderNotebookPaperUi()}</div>
+    inner = `<div class="object-plane-art-wrap object-plane-art-wrap--notebook" aria-label="写有零散采访记录的打开笔记本"><img class="object-plane-art object-plane-art--notebook" src="assets/images/ui/object-planes/final/OP-02_notebook-panel_v05.webp" alt="以平面图形式完整展开的笔记本">${renderNotebookPaperUi()}</div>
       `;
   } else {
     const isOpeningPhoto = getEntry().node === 1 && state.storyStep === 'explore';
@@ -660,7 +662,7 @@ function renderObjectPlane() {
     const photoLabel = isOpeningPhoto
       ? (state.polaroidFocused ? '正在近看拍立得' : '擦去浮灰，凑近看拍立得')
       : (state.polaroidFocused ? '拍立得中的现场细节已聚焦' : '点击模糊的拍立得，聚焦现场细节');
-    inner = `<button class="object-plane-art-wrap object-plane-art-wrap--polaroid ${isOpeningPhoto ? 'is-opening-photo' : nodeThreeFocus} ${state.polaroidFocused ? 'is-focused' : ''}" data-action="focus-polaroid" type="button" aria-label="${photoLabel}" aria-busy="${isOpeningPhoto && polaroidWipeTimer !== null}"><img class="object-plane-art object-plane-art--polaroid" src="assets/images/ui/object-planes/final/OP-03_polaroid-panel_v04.png" alt="以背景画风重绘的深夜便利店拍立得"><span class="polaroid-focus-mask" aria-hidden="true"></span>${isOpeningPhoto && !state.polaroidFocused ? '<span class="polaroid-click-hint" aria-hidden="true">点击照片，擦去浮尘</span>' : ''}</button>`;
+    inner = `<button class="object-plane-art-wrap object-plane-art-wrap--polaroid ${isOpeningPhoto ? 'is-opening-photo' : nodeThreeFocus} ${state.polaroidFocused ? 'is-focused' : ''}" data-action="focus-polaroid" type="button" aria-label="${photoLabel}" aria-busy="${isOpeningPhoto && polaroidWipeTimer !== null}"><img class="object-plane-art object-plane-art--polaroid" src="assets/images/ui/object-planes/final/OP-03_polaroid-panel_v04.webp" alt="以背景画风重绘的深夜便利店拍立得"><span class="polaroid-focus-mask" aria-hidden="true"></span>${isOpeningPhoto && !state.polaroidFocused ? '<span class="polaroid-click-hint" aria-hidden="true">点击照片，擦去浮尘</span>' : ''}</button>`;
   }
   const closeButton = isGuidedObjectResultOpen() ? '' : '<button class="object-plane-close" data-action="close-plane" type="button" aria-label="返回书房"><span aria-hidden="true">←</span><span>返回</span></button>';
   return `<div class="object-overlay object-overlay--${state.activeObject} ${stableObjectRefresh ? 'is-stable-refresh' : ''}" data-action="dismiss-plane"><section class="object-plane object-plane--${state.activeObject}" role="dialog" aria-modal="${isGuidedObjectResultOpen() ? 'false' : 'true'}" aria-label="${object.name}交互界面">
@@ -1970,6 +1972,15 @@ function sceneVisuals() {
   visuals[state.sceneTime] = { opacity: smooth(state.fadeProgress), zIndex: 1 };
   return visuals;
 }
+function sceneLayersForRender() {
+  if (!state.backgroundTransitioning) return [state.sceneTime];
+  const start = sceneTimeOrder.indexOf(state.previousSceneTime);
+  const end = sceneTimeOrder.indexOf(state.sceneTime);
+  if (state.fadeMode === 'result' && start >= 0 && end > start) {
+    return sceneTimeOrder.slice(start, end + 1);
+  }
+  return [...new Set([state.previousSceneTime, state.sceneTime])].filter(key => sceneBackgrounds[key]);
+}
 function updateBackgroundOpacity() {
   const visuals = sceneVisuals();
   document.querySelectorAll('.scene-background[data-scene-time]').forEach((background) => {
@@ -1991,7 +2002,7 @@ function tickSceneTimeline(now) {
   sceneFrameAt = now;
   if (state.view !== 'text') { sceneFrameAt = null; return; }
   if (!state.paused && !state.blindTransitioning) {
-    if (state.backgroundTransitioning) {
+    if (state.backgroundTransitioning && sceneImagesReady(now)) {
       state.fadeProgress = Math.min(1, state.fadeProgress + elapsed / state.fadeDuration);
       updateBackgroundOpacity();
       if (state.fadeProgress === 1) {
@@ -2024,6 +2035,12 @@ function tickSceneTimeline(now) {
     // Do not reset the timestamp each frame; retain progress across render/pause.
     if (sceneAnimationFrame === null) sceneAnimationFrame = window.requestAnimationFrame(tickSceneTimeline);
   } else sceneFrameAt = null;
+}
+function sceneImagesReady(now) {
+  sceneImagesWaitStarted ??= now;
+  // A stalled decorative image must not block story progression.
+  return now - sceneImagesWaitStarted >= 2000 ||
+    [...document.querySelectorAll('.scene-background img')].every(image => image.complete);
 }
 function completeResult() {
   if (resultTiming(state.currentResult).holdNight) {
@@ -2074,6 +2091,7 @@ function changeSceneTime(nextTime, label = '', showTime = false, mode = 'cross-d
   state.previousSceneTime = state.sceneTime;
   state.sceneTime = nextTime;
   state.backgroundTransitioning = true;
+  sceneImagesWaitStarted = null;
   state.fadeProgress = 0;
   state.fadeMode = mode;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

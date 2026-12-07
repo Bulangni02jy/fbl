@@ -8,7 +8,7 @@
   audio.preload = enabled ? 'auto' : 'none';
   const customerSend = new Audio(new URL('assets/audio/customer-message-send-soft-swish.wav', document.currentScript.src));
   const deliverySent = new Audio(new URL('assets/audio/delivery-mail-sent.wav?v=electronic-confirm', document.currentScript.src));
-  customerSend.preload = deliverySent.preload = enabled ? 'auto' : 'none';
+  customerSend.preload = deliverySent.preload = 'none';
   const blindOpen = new Audio(new URL('assets/audio/blind-open.wav', document.currentScript.src));
   const blindClose = new Audio(new URL('assets/audio/blind-close.wav', document.currentScript.src));
   blindOpen.preload = blindClose.preload = enabled ? 'auto' : 'none';

@@ -3,13 +3,13 @@
  const $=id=>document.getElementById(id), story=window.VIDEO_NODE_ONE||null, base=story?.assetBase||'../../../03素材与提示词/影像/';
  const sceneElement=$('background').closest('.scene');
  const clues={
- bottle:{title:'厨房 · 空酱油瓶',image:'C05_soybottle_style_S07_bilateral.png',region:[43,16,12,13],observation:'空瓶的瓶盖下缘，两侧留着干涸的深色痕迹。',ai:['材料附注｜搬家时，妈妈特意说这个瓶子要带走。','你的询问｜她为什么想留下它？','委托方｜以前是爸爸常用的。爸爸走后，她一直没扔，具体原因我也没问过。'],onsite:['老人｜他以前倒完，总要在锅边磕一下，还是会流下来。','你的询问｜现在还会用它吗？','老人｜不用了。洗厨房的时候，就把它挪一挪。'],record:{ai:'确认它与已故丈夫有关、老人希望保留；瓶口痕迹的形成时间与老人完整的解释仍未知。',onsite:'记录了倒完后的动作，以及空瓶仍被挪动的讲述；留下它的全部原因仍未知，也没有拍到过去的动作。'}},
- marks:{title:'门口 · 身高刻痕',image:'C06_heightmarks_style_S02_natural.png',region:[34,18,5,47],observation:'门框窄木面上有几道细浅刻线，高低不同，部分靠得很近。',ai:['委托方｜小时候妈妈给我量身高，就画在这里。','你的询问｜最高的这一道是什么时候画的？','委托方｜大概初中吧，记不清了。旁边有些也可能是后来给我女儿画的。'],onsite:['老人｜量的时候总踮脚，还以为我看不见。','现场询问｜你又问起另一道刻痕。','老人｜这道是她的，还是后来孩子的……记混了。'],record:{ai:'确认这里记录过家人的成长；具体年份与每一道对应的人没有确认。',onsite:'记录了量身高的生活片段与辨认过程；年份和人物仍不完整。'}},
+ bottle:{title:'厨房 · 空酱油瓶',image:'C05_soybottle_style_S07_bilateral.webp',region:[43,16,12,13],observation:'空瓶的瓶盖下缘，两侧留着干涸的深色痕迹。',ai:['材料附注｜搬家时，妈妈特意说这个瓶子要带走。','你的询问｜她为什么想留下它？','委托方｜以前是爸爸常用的。爸爸走后，她一直没扔，具体原因我也没问过。'],onsite:['老人｜他以前倒完，总要在锅边磕一下，还是会流下来。','你的询问｜现在还会用它吗？','老人｜不用了。洗厨房的时候，就把它挪一挪。'],record:{ai:'确认它与已故丈夫有关、老人希望保留；瓶口痕迹的形成时间与老人完整的解释仍未知。',onsite:'记录了倒完后的动作，以及空瓶仍被挪动的讲述；留下它的全部原因仍未知，也没有拍到过去的动作。'}},
+ marks:{title:'门口 · 身高刻痕',image:'C06_heightmarks_style_S02_natural.webp',region:[34,18,5,47],observation:'门框窄木面上有几道细浅刻线，高低不同，部分靠得很近。',ai:['委托方｜小时候妈妈给我量身高，就画在这里。','你的询问｜最高的这一道是什么时候画的？','委托方｜大概初中吧，记不清了。旁边有些也可能是后来给我女儿画的。'],onsite:['老人｜量的时候总踮脚，还以为我看不见。','现场询问｜你又问起另一道刻痕。','老人｜这道是她的，还是后来孩子的……记混了。'],record:{ai:'确认这里记录过家人的成长；具体年份与每一道对应的人没有确认。',onsite:'记录了量身高的生活片段与辨认过程；年份和人物仍不完整。'}},
  wear:{title:'阳台 · 椅子与墙面',image:'../阳台椅子修订20261104/C07_chair_wear_v01.png',region:[23,27,6,8],observation:'椅背旁边露出一小段断续的墙面擦痕，位置接近椅背上缘。',ai:['我的想法｜放在窗边，也许是平时晒太阳坐的。'],onsite:['你的询问｜椅背旁边这点印子，是怎么留下的？','老人｜坐下、起来的时候，椅子有时往后碰一点。一直放这儿，慢慢就磨出来了。','你的询问｜您平时坐在这儿做些什么？','老人｜下午坐一会儿，看楼下的人回来。有时候没什么事，也坐着。'],record:{ai:'委托照片中，阳台墙边放着一把椅子，用途尚未确认。“晒太阳”是自己的猜测，没有取得老人的讲述。',onsite:'现场发现椅背旁的磨痕，老人解释了椅子日常碰墙的过程，并讲起下午坐着看楼下的习惯；不推断她对搬家的态度。'}}
  };
  let route='ai',active=null,light='day',paused=false,blindTransitioning=false,blindTimer=null,pauseFocus=null;
  const states={ai:{},onsite:{}};
- const bg={day:'风格试图/C02_oldhouse_chair_v01.png',noon:'阳台椅子修订20261104/house_noon_chair_v01.png',dusk:'阳台椅子修订20261104/house_evening_chair_v01.png'};
+ const bg={day:'风格试图/C02_oldhouse_chair_v01.webp',noon:'阳台椅子修订20261104/house_noon_chair_v01.webp',dusk:'阳台椅子修订20261104/house_evening_chair_v01.webp'};
  function render(){
   $('ai').setAttribute('aria-pressed',String(route==='ai'));$('onsite').setAttribute('aria-pressed',String(route==='onsite'));
   $('intro').textContent=route==='ai'?'照片里，厨房、门口与阳台还连在一起。家人的说明，让这些物件慢慢有了各自的来历。':'厨房、门边和阳台连在一起。空瓶还在台面上，门边留着刻线，阳台墙边仍放着椅子。';
@@ -45,7 +45,7 @@
   $('softPhoto').hidden=true;$('softPhoto').textContent=photoOpen?'返回磨痕近景':'查看旧照片';$('softPhoto').setAttribute('aria-pressed',String(photoOpen));
   if(story&&route==='ai'&&photoOpen)$('softPhoto').textContent='返回局部照片';
   const fieldImage=route==='onsite'?{bottle:'../瓶身日期与小红花20261104/C05_soybottle_date_v01.png',marks:'../瓶身日期与小红花20261104/C06_heightmarks_flowers_v04_award_20261126.png'}[active]:null;
-  $('softObject').src=base+'风格试图/'+(fieldImage||(chairPhoto?'C08_oldbalcony_style_S03_upright.png':c.image));
+  $('softObject').src=base+'风格试图/'+(fieldImage||(chairPhoto?'C08_oldbalcony_style_S03_upright.webp':c.image));
   $('softObject').alt=photoOpen?'委托旧照片：木椅位于阳台墙边':c.title+'近景';
   $('softSource').textContent=photoOpen?'委托旧照片 · 固定拍摄时光线':route==='ai'?'委托照片 · 材料与消息':'现场观察 · 老人讲述';
   $('softNext').textContent=softStep===lastStep()?(states[route][active]?(route==='ai'?'返回材料':'返回老屋'):'保存记录并返回'):softStep===0?(states[route][active]?'回看下一段':chairPhoto?'继续记录':route==='ai'?'查阅说明与消息':active==='wear'?'询问老人':'听老人讲述'):states[route][active]?'回看下一段':'继续';

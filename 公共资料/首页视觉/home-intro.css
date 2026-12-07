@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'Dotted Songti Circle';
-  src: url('DOTTEDSONGTICIRCLEREGULAR.OTF') format('opentype');
+  src: url('opening-assets/curtain-type.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }

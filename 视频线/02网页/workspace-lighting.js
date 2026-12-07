@@ -4,18 +4,18 @@
  // V04: per-period relighting calibrated against the user's full text-line frames.
  // Photographic evidence stays independent; only ambient studio/field surfaces use these.
  const workspace=[
-  {image:'场景光照V04/studio_morning_v04.png'},
-  {image:'场景光照V04/studio_noon_v04.png'},
-  {image:'场景光照V04/studio_afternoon_v04.png'},
-  {image:'场景光照V04/studio_evening_v04b.png'},
-  {image:'场景光照V04/studio_night_v04.png'}
+  {image:'场景光照V04/studio_morning_v04.webp'},
+  {image:'场景光照V04/studio_noon_v04.webp'},
+  {image:'场景光照V04/studio_afternoon_v04.webp'},
+  {image:'场景光照V04/studio_evening_v04b.webp'},
+  {image:'场景光照V04/studio_night_v04.webp'}
  ];
  // Field observation ends at dusk; later reviews are captured records, never a night visit.
  const field=[
-  {image:'阳台椅子修订20261104/house_morning_chair_v01.png'},
-  {image:'阳台椅子修订20261104/house_noon_chair_v01.png'},
-  {image:'阳台椅子修订20261104/house_afternoon_chair_v01.png'},
-  {image:'阳台椅子修订20261104/house_evening_chair_v01.png'}
+  {image:'阳台椅子修订20261104/house_morning_chair_v01.webp'},
+  {image:'阳台椅子修订20261104/house_noon_chair_v01.webp'},
+  {image:'阳台椅子修订20261104/house_afternoon_chair_v01.webp'},
+  {image:'阳台椅子修订20261104/house_evening_chair_v01.webp'}
  ];
  let stacks=[],workspaceStacks=[],fieldStack=null,mounted=false,request=null,last=0;
  const surfaces=new WeakMap();
@@ -24,11 +24,17 @@
  function periods(from,to,crossDay){return crossDay||to<=from?[to]:Array.from({length:to-from},(_,i)=>from+i+1);}
  // Each state is an opaque full-canvas plate. Convert desired weights to source-over alpha.
  function alphas(weights){let above=0;const result=Array(weights.length).fill(0);for(let i=weights.length-1;i>=0;i--){const remaining=1-above;result[i]=remaining>1e-8?Math.min(1,Math.max(0,weights[i]/remaining)):0;above+=weights[i];}return result;}
- function image(file,cls,opacity){const e=document.createElement('img');e.src=base+file+'?v=20261024-lightV04';e.alt='';if(cls)e.className=cls;if(opacity!==undefined)e.style.opacity=opacity;return e;}
+ function asset(file){return base+file;}
+ function image(file,cls,opacity){const e=document.createElement('img');if(file)e.src=asset(file);e.alt='';if(cls)e.className=cls;if(opacity!==undefined)e.style.opacity=opacity;return e;}
+ function loadLayer(stack,index){
+  const layer=stack.layers[index],state=stack.states[index];
+  if(!layer.firstChild){layer.append(image(state.image));if(state.overlay)layer.append(image(state.overlay,'environment-overlay',state.opacity??1));}
+  return [...layer.children].every(child=>child.complete);
+ }
  function paint(stack,weights){stack.weights=weights;const values=alphas(weights);stack.layers.forEach((layer,i)=>layer.style.opacity=values[i]);}
  function create(target,states,fieldMode=false){
-  const root=document.createElement('div');root.className='workspace-lighting'+(fieldMode?' field-lighting':'');root.setAttribute('aria-hidden','true');const fallback=image(states[0].image,'environment-fallback');root.append(fallback);
-  const layers=states.map((state,i)=>{const group=document.createElement('div');group.className='workspace-time-layer';group.dataset.workspaceLayer=order[i];group.append(image(state.image));if(state.overlay)group.append(image(state.overlay,'environment-overlay',state.opacity??1));root.append(group);return group;});target.prepend(root);
+  const root=document.createElement('div');root.className='workspace-lighting'+(fieldMode?' field-lighting':'');root.setAttribute('aria-hidden','true');const fallback=image(null,'environment-fallback');root.append(fallback);
+  const layers=states.map((_,i)=>{const group=document.createElement('div');group.className='workspace-time-layer';group.dataset.workspaceLayer=order[i];root.append(group);return group;});target.prepend(root);
   const stack={root,layers,states,fallback,key:null,weights:oneHot(0,states.length),transition:null};paint(stack,stack.weights);stacks.push(stack);return stack;
  }
  function mount(){if(mounted)return;mounted=true;
@@ -36,12 +42,14 @@
   const fieldTarget=document.getElementById('background')?.parentElement;if(fieldTarget)fieldStack=create(fieldTarget,field,true);
  }
  function tick(now){const paused=document.body.classList.contains('desk-paused')||document.body.classList.contains('blinds-paused'),delta=paused?0:Math.min(100,Math.max(0,now-last));last=now;let active=false;
-  for(const stack of stacks){const t=stack.transition;if(!t)continue;t.elapsed+=delta;const p=Math.min(1,t.elapsed/t.duration),e=p*p*(3-2*p);paint(stack,t.from.map((v,i)=>v*(1-e)+(i===t.to?e:0)));if(p===1){if(t.queue.length){t.from=[...stack.weights];t.to=t.queue.shift();t.elapsed=0;active=true;}else stack.transition=null;}else active=true;}
+  for(const stack of stacks){const t=stack.transition;if(!t)continue;if(!loadLayer(stack,t.to)){active=true;continue;}t.elapsed+=delta;const p=Math.min(1,t.elapsed/t.duration),e=p*p*(3-2*p);paint(stack,t.from.map((v,i)=>v*(1-e)+(i===t.to?e:0)));if(p===1){if(t.queue.length){t.from=[...stack.weights];t.to=t.queue.shift();t.elapsed=0;active=true;}else stack.transition=null;}else active=true;}
   request=active?requestAnimationFrame(tick):null;
  }
- function set(stack,target){const to=Math.min(stack.layers.length-1,Math.max(0,order.indexOf(target.time))),key=target.day+':'+to;if(stack.key===key)return;const first=stack.key===null,crossDay=!first&&stack.key.split(':')[0]!==String(target.day);stack.key=key;if(first)stack.fallback.src=base+stack.states[to].image+'?v=20261024-lightV04';
+ function set(stack,target){const to=Math.min(stack.layers.length-1,Math.max(0,order.indexOf(target.time))),key=target.day+':'+to;if(stack.key===key)return;const first=stack.key===null,crossDay=!first&&stack.key.split(':')[0]!==String(target.day);stack.key=key;
+  loadLayer(stack,to);if(first)stack.fallback.src=asset(stack.states[to].image);
   if(first||matchMedia('(prefers-reduced-motion:reduce)').matches){stack.transition=null;paint(stack,oneHot(to,stack.layers.length));return;}
   const from=stack.weights.indexOf(Math.max(...stack.weights)),queue=periods(from,to,crossDay);
+  queue.forEach(index=>loadLayer(stack,index));
   stack.transition={from:[...stack.weights],to:queue.shift(),queue,elapsed:0,duration:crossDay?1500:2600};if(!request){last=performance.now();request=requestAnimationFrame(tick);}
  }
  function setTime(target){mount();if(!order.includes(target.time))return;document.body.dataset.workspaceTime=target.time;for(const stack of workspaceStacks)set(stack,target);}
@@ -57,7 +65,7 @@
  }
  function resolve(s){return window.VideoSceneTimeline.resolve(s);}
  function update(s){const timing=resolve(s);setTime(timing);
-  if(fieldStack){const time=timing.fieldTime==='night'?'evening':timing.fieldTime;set(fieldStack,{day:timing.scene==='field-record'?3:timing.day,time});document.body.dataset.fieldTime=time;}
+  if(fieldStack&&s.route==='onsite'){const time=timing.fieldTime==='night'?'evening':timing.fieldTime;document.body.dataset.fieldTime=time;if(['onsite','field-record'].includes(timing.scene))set(fieldStack,{day:timing.scene==='field-record'?3:timing.day,time});}
   if(s.route==='onsite'){
    const source=document.getElementById('source'),detail=document.getElementById('softSource');
    if(source)source.textContent=timing.scene==='field-record'?timing.fieldLabel:'老屋现场 · '+timing.label;

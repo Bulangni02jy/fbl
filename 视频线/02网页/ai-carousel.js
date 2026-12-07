@@ -2,10 +2,10 @@
  'use strict';
  const base='../03素材与提示词/影像/';
  const photos=[
-  {name:'老屋全景',file:'风格试图/C02_oldhouse_chair_v01.png',ratio:1672/940,description:'委托方发来的老屋照片。厨房、门框与阳台留在同一个画面里。',traces:true},
-  {name:'厨房 · 空酱油瓶',file:'风格试图/C05_soybottle_style_S07_bilateral.png',ratio:4/3,description:'空瓶的瓶盖下缘，两侧留着干涸的深色痕迹。'},
-  {name:'门口 · 身高刻痕',file:'风格试图/C06_heightmarks_style_S02_natural.png',ratio:4/3,description:'门框上留着几道高低不一的细线。照片没有注明每道线对应的人和年份。'},
-  {name:'阳台 · 椅子',file:'风格试图/C08_oldbalcony_style_S03_upright.png',ratio:4/3,description:'阳台墙边放着一把椅子，旁边是窗户。'}
+  {name:'老屋全景',file:'风格试图/C02_oldhouse_chair_v01.webp',ratio:1672/940,description:'委托方发来的老屋照片。厨房、门框与阳台留在同一个画面里。',traces:true},
+  {name:'厨房 · 空酱油瓶',file:'风格试图/C05_soybottle_style_S07_bilateral.webp',ratio:4/3,description:'空瓶的瓶盖下缘，两侧留着干涸的深色痕迹。'},
+  {name:'门口 · 身高刻痕',file:'风格试图/C06_heightmarks_style_S02_natural.webp',ratio:4/3,description:'门框上留着几道高低不一的细线。照片没有注明每道线对应的人和年份。'},
+  {name:'阳台 · 椅子',file:'风格试图/C08_oldbalcony_style_S03_upright.webp',ratio:4/3,description:'阳台墙边放着一把椅子，旁边是窗户。'}
  ];
  const $=id=>document.getElementById('album'+id[0].toUpperCase()+id.slice(1)),deck=$('deck');let index=0,drag=null,moved=false;
  const cards=photos.map((p,i)=>{const card=document.createElement('div');card.className='photo-card';card.style.setProperty('--ratio',p.ratio);card.dataset.index=i;const image=document.createElement('img');image.src=base+p.file;image.alt=p.name;image.draggable=false;card.append(image);if(p.traces){const layer=document.createElement('img');layer.className='traces';layer.src=base+'光线分层/C02_chair_clues_v01.svg';layer.alt='';card.append(layer);}card.addEventListener('click',()=>{if(!moved&&i!==index)go(i);});$('cards').append(card);return card;});
