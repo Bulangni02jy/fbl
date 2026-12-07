@@ -1,0 +1,55 @@
+/* The artwork and its foreground controls share the same viewport geometry. */
+.centered-scene-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(1585px, 96vw, calc((100dvh - 24px) * 1585 / 992));
+  height: auto;
+  aspect-ratio: 1585 / 992;
+  margin: 0;
+}
+
+.garden-overlay { pointer-events: none; }
+.garden-overlay .garden-functions {
+  left: 3.4%;
+  margin: 0;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+.garden-functions > * { pointer-events: auto; }
+.garden-overlay :is(.garden-inherited-mascot,.ve-mascot){transition:opacity .45s ease}
+.garden-overlay[data-curtain-phase="closing"] :is(.garden-inherited-mascot,.ve-mascot),
+.garden-overlay[data-curtain-phase="closed"] :is(.garden-inherited-mascot,.ve-mascot),
+.garden-overlay[data-curtain-phase="opening"] :is(.garden-inherited-mascot,.ve-mascot){opacity:0;pointer-events:none}
+.garden-functions [data-scene-volume][open] { z-index: 1; }
+.garden-overlay :is(.garden-inherited-mascot, .ve-mascot) {
+  position: absolute;
+  left: 14.5%;
+  top: 18.5%;
+  right: auto;
+  bottom: auto;
+  width: 30%;
+  height: 64.5%;
+  max-width: none;
+  margin: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .centered-scene-frame.garden-frame {
+    width: 96vw;
+    height: calc(100dvh - 24px);
+    aspect-ratio: auto;
+    border-radius: 20px;
+  }
+  .garden-overlay :is(.garden-inherited-mascot, .ve-mascot) {
+    left: calc(50% - 60px);
+    top: 12%;
+    width: 120px;
+    height: 24%;
+  }
+  .garden-functions .scene-volume { position: static; }
+}

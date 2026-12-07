@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>分辨率 · 在屏幕与生活之间</title>
+  <script>
+    const hash = location.hash;
+    const destination = hash === '#text' || hash === '#audio' ? '文本线/02网页/index.html'
+      : hash === '#video' ? '视频线/02网页/commission.html' : '公共资料/首页视觉/home.html';
+    location.replace(new URL(destination + location.search + hash, location.href));
+  </script>
+</head>
+<body><a href="公共资料/首页视觉/home.html">打开《分辨率》首页</a></body>
+</html>
