@@ -82,6 +82,33 @@
 
 .opened .intro-overlay { display: none; }
 
+.opening-recovery:not([hidden]) {
+  position: absolute;
+  inset: auto 0 7%;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+  padding: 6px 12px;
+  border: 1px solid #d2cbe1;
+  border-radius: 12px;
+  background: #fbf8ff;
+  color: #514866;
+  font: 14px/1.5 system-ui, sans-serif;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.opening-recovery p { margin: 0; }
+
+.opening-recovery a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 10px;
+  color: #554378;
+  text-underline-offset: 3px;
+}
+
 @container (max-width: 620px) {
   .intro-copy {
     top: max(43px, 16%);
