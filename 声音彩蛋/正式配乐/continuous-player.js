@@ -23,10 +23,30 @@
       script.src = new URL(bundleUrls[group], scriptBase);
       script.fetchPriority = 'low';
       script.onload = () => resolve(window.ContinuousStoryAudioParts[group]);
-      script.onerror = () => reject(new Error('Continuous score failed to load'));
+      script.onerror = () => {
+        bundles.delete(group);
+        script.remove();
+        reject(new Error('Continuous score failed to load'));
+      };
       document.head.append(script);
     }));
     return bundles.get(group);
+  }
+
+  function warmOpeningScore() {
+    try {
+      if (localStorage.getItem('liuhen-message-sound') === 'off' ||
+          localStorage.getItem('liuhen-master-volume') === '0' ||
+          navigator.connection?.saveData) return;
+    } catch {}
+    if (window.AudioContext && window.OfflineAudioContext) loadBundle('opening').catch(() => {});
+  }
+
+  window.warmOpeningScore = warmOpeningScore;
+  const homeScene = document.getElementById('scene');
+  if (homeScene?.querySelector('#open-curtain')) {
+    if (homeScene.dataset.introReady === 'true') warmOpeningScore();
+    else homeScene.addEventListener('home-curtain-ready', warmOpeningScore, {once:true});
   }
 
   function ramp(param, value, time, speed) {

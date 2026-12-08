@@ -1,6 +1,7 @@
 (() => {
  'use strict';
  const base='../03素材与提示词/影像/',order=['morning','noon','afternoon','evening','night'];
+ const assets=window.VideoSceneAssets;
  // V04: per-period relighting calibrated against the user's full text-line frames.
  // Photographic evidence stays independent; only ambient studio/field surfaces use these.
  const workspace=[
@@ -28,29 +29,42 @@
  function image(file,cls,opacity){const e=document.createElement('img');if(file)e.src=asset(file);e.alt='';if(cls)e.className=cls;if(opacity!==undefined)e.style.opacity=opacity;return e;}
  function loadLayer(stack,index){
   const layer=stack.layers[index],state=stack.states[index];
+  const sources=[state.image,...(state.overlay?[state.overlay]:[])];
+  const entries=stack.prepared[index]??=sources.map(file=>assets?.get(asset(file)));
+  if(entries.some(entry=>entry&&!entry.ready))return false;
   if(!layer.firstChild){layer.append(image(state.image));if(state.overlay)layer.append(image(state.overlay,'environment-overlay',state.opacity??1));}
-  return [...layer.children].every(child=>child.complete);
+  return [...layer.children].every(child=>child.complete&&child.naturalWidth>0);
  }
  function paint(stack,weights){stack.weights=weights;const values=alphas(weights);stack.layers.forEach((layer,i)=>layer.style.opacity=values[i]);}
  function create(target,states,fieldMode=false){
   const root=document.createElement('div');root.className='workspace-lighting'+(fieldMode?' field-lighting':'');root.setAttribute('aria-hidden','true');const fallback=image(null,'environment-fallback');root.append(fallback);
   const layers=states.map((_,i)=>{const group=document.createElement('div');group.className='workspace-time-layer';group.dataset.workspaceLayer=order[i];root.append(group);return group;});target.prepend(root);
-  const stack={root,layers,states,fallback,key:null,weights:oneHot(0,states.length),transition:null};paint(stack,stack.weights);stacks.push(stack);return stack;
+  const stack={root,layers,states,fallback,prepared:[],key:null,weights:oneHot(0,states.length),transition:null};paint(stack,stack.weights);stacks.push(stack);return stack;
  }
  function mount(){if(mounted)return;mounted=true;
   for(const target of [document.getElementById('deskImage')?.parentElement,document.querySelector('.explore-stage'),document.getElementById('materialsDrawer')])if(target)workspaceStacks.push(create(target,workspace));
   const fieldTarget=document.getElementById('background')?.parentElement;if(fieldTarget)fieldStack=create(fieldTarget,field,true);
  }
  function tick(now){const paused=document.body.classList.contains('desk-paused')||document.body.classList.contains('blinds-paused'),delta=paused?0:Math.min(100,Math.max(0,now-last));last=now;let active=false;
-  for(const stack of stacks){const t=stack.transition;if(!t)continue;if(!loadLayer(stack,t.to)){active=true;continue;}t.elapsed+=delta;const p=Math.min(1,t.elapsed/t.duration),e=p*p*(3-2*p);paint(stack,t.from.map((v,i)=>v*(1-e)+(i===t.to?e:0)));if(p===1){if(t.queue.length){t.from=[...stack.weights];t.to=t.queue.shift();t.elapsed=0;active=true;}else stack.transition=null;}else active=true;}
+  for(const stack of stacks){
+   const t=stack.transition;if(!t)continue;
+   if(!loadLayer(stack,t.to)){
+    if(now<t.deadline){active=true;continue;}
+    stack.layers[t.to].replaceChildren();stack.prepared[t.to]=null;stack.transition=null;stack.key=null;continue;
+   }
+   stack.root.classList.add('is-ready');
+   if(t.duration===0){paint(stack,oneHot(t.to,stack.layers.length));stack.transition=null;continue;}
+   t.elapsed+=delta;const p=Math.min(1,t.elapsed/t.duration),e=p*p*(3-2*p);paint(stack,t.from.map((v,i)=>v*(1-e)+(i===t.to?e:0)));
+   if(p===1)stack.transition=null;else active=true;
+  }
   request=active?requestAnimationFrame(tick):null;
  }
  function set(stack,target){const to=Math.min(stack.layers.length-1,Math.max(0,order.indexOf(target.time))),key=target.day+':'+to;if(stack.key===key)return;const first=stack.key===null,crossDay=!first&&stack.key.split(':')[0]!==String(target.day);stack.key=key;
-  loadLayer(stack,to);if(first)stack.fallback.src=asset(stack.states[to].image);
-  if(first||matchMedia('(prefers-reduced-motion:reduce)').matches){stack.transition=null;paint(stack,oneHot(to,stack.layers.length));return;}
-  const from=stack.weights.indexOf(Math.max(...stack.weights)),queue=periods(from,to,crossDay);
-  queue.forEach(index=>loadLayer(stack,index));
-  stack.transition={from:[...stack.weights],to:queue.shift(),queue,elapsed:0,duration:crossDay?1500:2600};if(!request){last=performance.now();request=requestAnimationFrame(tick);}
+  loadLayer(stack,to);
+  if(first)stack.fallback.src=asset(stack.states[to].image);
+  const instant=!stack.root.classList.contains('is-ready')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  stack.transition={from:[...stack.weights],to,elapsed:0,duration:instant?0:crossDay?500:740,deadline:performance.now()+12500};if(!request){last=performance.now();request=requestAnimationFrame(tick);}
+  if(stack.states[to+1])assets?.get(asset(stack.states[to+1].image));
  }
  function setTime(target){mount();if(!order.includes(target.time))return;document.body.dataset.workspaceTime=target.time;for(const stack of workspaceStacks)set(stack,target);}
  // Shared by future story surfaces and the lighting acceptance page. Never attach
@@ -72,5 +86,13 @@
    if(detail&&s.exploration?.active&&!s.exploration.photo)detail.textContent=window.VideoSceneTimeline.media.fieldDetail.label+' · 老人讲述';
   }
  }
- window.VideoWorkspaceLighting={update,resolve,setTime,setSurface,alphas,periods};
+ function source(s){
+  const timing=resolve(s);
+  if(s.stage==='explore'){
+   if(s.route==='ai')return document.getElementById('background').src;
+   return asset(field[Math.max(0,Math.min(field.length-1,order.indexOf(timing.fieldTime)))].image);
+  }
+  return asset(workspace[Math.max(0,order.indexOf(timing.time))].image);
+ }
+ window.VideoWorkspaceLighting={update,resolve,setTime,setSurface,source,alphas,periods};
 })();

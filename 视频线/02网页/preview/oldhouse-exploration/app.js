@@ -2,10 +2,11 @@
  'use strict';
  const $=id=>document.getElementById(id), story=window.VIDEO_NODE_ONE||null, base=story?.assetBase||'../../../03素材与提示词/影像/';
  const sceneElement=$('background').closest('.scene');
+ const assets=window.VideoSceneAssets;
  const clues={
  bottle:{title:'厨房 · 空酱油瓶',image:'C05_soybottle_style_S07_bilateral.webp',region:[43,16,12,13],observation:'空瓶的瓶盖下缘，两侧留着干涸的深色痕迹。',ai:['材料附注｜搬家时，妈妈特意说这个瓶子要带走。','你的询问｜她为什么想留下它？','委托方｜以前是爸爸常用的。爸爸走后，她一直没扔，具体原因我也没问过。'],onsite:['老人｜他以前倒完，总要在锅边磕一下，还是会流下来。','你的询问｜现在还会用它吗？','老人｜不用了。洗厨房的时候，就把它挪一挪。'],record:{ai:'确认它与已故丈夫有关、老人希望保留；瓶口痕迹的形成时间与老人完整的解释仍未知。',onsite:'记录了倒完后的动作，以及空瓶仍被挪动的讲述；留下它的全部原因仍未知，也没有拍到过去的动作。'}},
  marks:{title:'门口 · 身高刻痕',image:'C06_heightmarks_style_S02_natural.webp',region:[34,18,5,47],observation:'门框窄木面上有几道细浅刻线，高低不同，部分靠得很近。',ai:['委托方｜小时候妈妈给我量身高，就画在这里。','你的询问｜最高的这一道是什么时候画的？','委托方｜大概初中吧，记不清了。旁边有些也可能是后来给我女儿画的。'],onsite:['老人｜量的时候总踮脚，还以为我看不见。','现场询问｜你又问起另一道刻痕。','老人｜这道是她的，还是后来孩子的……记混了。'],record:{ai:'确认这里记录过家人的成长；具体年份与每一道对应的人没有确认。',onsite:'记录了量身高的生活片段与辨认过程；年份和人物仍不完整。'}},
- wear:{title:'阳台 · 椅子与墙面',image:'../阳台椅子修订20261104/C07_chair_wear_v01.png',region:[23,27,6,8],observation:'椅背旁边露出一小段断续的墙面擦痕，位置接近椅背上缘。',ai:['我的想法｜放在窗边，也许是平时晒太阳坐的。'],onsite:['你的询问｜椅背旁边这点印子，是怎么留下的？','老人｜坐下、起来的时候，椅子有时往后碰一点。一直放这儿，慢慢就磨出来了。','你的询问｜您平时坐在这儿做些什么？','老人｜下午坐一会儿，看楼下的人回来。有时候没什么事，也坐着。'],record:{ai:'委托照片中，阳台墙边放着一把椅子，用途尚未确认。“晒太阳”是自己的猜测，没有取得老人的讲述。',onsite:'现场发现椅背旁的磨痕，老人解释了椅子日常碰墙的过程，并讲起下午坐着看楼下的习惯；不推断她对搬家的态度。'}}
+ wear:{title:'阳台 · 椅子与墙面',image:'../阳台椅子修订20261104/C07_chair_wear_v01.webp',region:[23,27,6,8],observation:'椅背旁边露出一小段断续的墙面擦痕，位置接近椅背上缘。',ai:['我的想法｜放在窗边，也许是平时晒太阳坐的。'],onsite:['你的询问｜椅背旁边这点印子，是怎么留下的？','老人｜坐下、起来的时候，椅子有时往后碰一点。一直放这儿，慢慢就磨出来了。','你的询问｜您平时坐在这儿做些什么？','老人｜下午坐一会儿，看楼下的人回来。有时候没什么事，也坐着。'],record:{ai:'委托照片中，阳台墙边放着一把椅子，用途尚未确认。“晒太阳”是自己的猜测，没有取得老人的讲述。',onsite:'现场发现椅背旁的磨痕，老人解释了椅子日常碰墙的过程，并讲起下午坐着看楼下的习惯；不推断她对搬家的态度。'}}
  };
  let route='ai',active=null,light='day',paused=false,blindTransitioning=false,blindTimer=null,pauseFocus=null;
  const states={ai:{},onsite:{}};
@@ -21,7 +22,44 @@
   if(story)$('complete').textContent='三项材料已整理，可以查看汇总。';
   notify();
  }
- let softStep=-1,softOpener=null,photoOpen=false,closing=false;
+ let softStep=-1,softOpener=null,photoOpen=false,closing=false,imageRequest=0;
+ const fieldImages={
+  bottle:'瓶身日期与小红花20261104/C05_soybottle_date_v01.webp',
+  marks:'瓶身日期与小红花20261104/C06_heightmarks_flowers_v04_award_20261126.webp'
+ };
+ const fieldRegions={bottle:[43,7,13,14],marks:[36,17,7,48]};
+ function objectImage(id,kind,detail){
+  if(detail?.id==='flowers')return base+'瓶身日期与小红花20261104/C06_flowers_close_v03_award_20261126.webp';
+  if(kind==='onsite'&&fieldImages[id])return base+fieldImages[id];
+  if(kind==='ai'&&id==='wear')return base+'风格试图/C08_oldbalcony_style_S03_upright.webp';
+  return base+'风格试图/'+clues[id].image;
+ }
+ function showObjectImage(source,alt){
+  const current=$('softObject'),entry=assets?.get(source,'high');
+  if(entry?.ready&&entry.image!==current){
+   current.removeAttribute('id');
+   entry.image.id='softObject';
+   current.replaceWith(entry.image);
+  }else if(!entry&&current.src!==new URL(source,document.baseURI).href)current.src=source;
+  $('softObject').alt=alt;
+ }
+ function withImage(source,action,noticeHost=sceneElement.parentElement){
+  const request=++imageRequest;
+  const pending=assets?[source].flat().map(url=>assets.get(url,'high')).filter(entry=>!entry.ready):[];
+  if(!pending.length){assets?.status(noticeHost,'');action();return Promise.resolve(true);}
+  assets.status(noticeHost,'正在加载画面…');
+  return Promise.all(pending.map(entry=>entry.done)).then(results=>{
+   if(request!==imageRequest)return false;
+   const ready=results.every(Boolean);
+   assets.status(noticeHost,ready?'':'画面暂未加载成功，请再点一次重试。');
+   if(ready)action();
+   return ready;
+  });
+ }
+ function clearImageWait(){
+  imageRequest++;
+  assets?.status(sceneElement.parentElement,'');
+ }
  const narrow=matchMedia('(max-width:650px)'),caption=document.querySelector('.soft-caption');
  function syncControls(){const busy=paused||blindTransitioning||!$('softView').hidden;for(const id of ['ai','onsite','hints'])$(id).disabled=busy;$('light').disabled=!!story||busy||route==='ai';}
  function layoutCaption(){const open=!$('softView').hidden;((story||narrow.matches)?$('readingPanel'):$('softView')).append(caption);$('readingPanel').hidden=!open||(!story&&!narrow.matches);}
@@ -31,6 +69,7 @@
  const traceNames={bottle:'观察瓶口',marks:'观察刻线',wear:'观察磨痕'};
  function lastStep(){return active?clues[active][route].length:3;}
  function softPaint(voiceGesture=false){
+  clearImageWait();
   const c=clues[active],chairPhoto=active==='wear'&&route==='ai';
   const text=photoOpen?'旧照片｜照片中，木椅靠近阳台墙面摆放。':softStep<0?(story&&route==='ai'?(chairPhoto?'看看照片中的椅子。':'在照片中寻找留下的痕迹。'):'在近景中寻找留下的痕迹。'):softStep===0?'观察｜'+(chairPhoto?'阳台墙边放着一把椅子，旁边是窗户。':c.observation):c[route][softStep-1];
   const parts=text.split('｜'),who=parts.length>1?parts.shift():'',body=parts.join('｜'),asking=who==='你的询问'||who==='现场询问';
@@ -44,15 +83,16 @@
   $('softView').dataset.route=route;$('softTrace').hidden=softStep>=0||photoOpen;$('softPrevious').hidden=softStep<=0||photoOpen;$('softNext').hidden=softStep<0||photoOpen;
   $('softPhoto').hidden=true;$('softPhoto').textContent=photoOpen?'返回磨痕近景':'查看旧照片';$('softPhoto').setAttribute('aria-pressed',String(photoOpen));
   if(story&&route==='ai'&&photoOpen)$('softPhoto').textContent='返回局部照片';
-  const fieldImage=route==='onsite'?{bottle:'../瓶身日期与小红花20261104/C05_soybottle_date_v01.png',marks:'../瓶身日期与小红花20261104/C06_heightmarks_flowers_v04_award_20261126.png'}[active]:null;
-  $('softObject').src=base+'风格试图/'+(fieldImage||(chairPhoto?'C08_oldbalcony_style_S03_upright.webp':c.image));
-  $('softObject').alt=photoOpen?'委托旧照片：木椅位于阳台墙边':c.title+'近景';
+  const detail=window.VideoFieldDetails?.snapshot().detailView;
+  showObjectImage(objectImage(active,route,detail),detail?.id==='flowers'?'门框刻线旁的两枚旧小红花':photoOpen?'委托旧照片：木椅位于阳台墙边':c.title+'近景');
   $('softSource').textContent=photoOpen?'委托旧照片 · 固定拍摄时光线':route==='ai'?'委托照片 · 材料与消息':'现场观察 · 老人讲述';
   $('softNext').textContent=softStep===lastStep()?(states[route][active]?(route==='ai'?'返回材料':'返回老屋'):'保存记录并返回'):softStep===0?(states[route][active]?'回看下一段':chairPhoto?'继续记录':route==='ai'?'查阅说明与消息':active==='wear'?'询问老人':'听老人讲述'):states[route][active]?'回看下一段':'继续';
   if(story){$('softClose').textContent=route==='ai'?'返回照片':'返回全景';if(softStep===lastStep())$('softNext').textContent=states[route][active]?(route==='ai'?'返回照片':'返回全景'):'记录并返回';}
   if(route==='onsite'&&['bottle','marks'].includes(active)&&!states[route][active]&&softStep===lastStep())$('softNext').textContent='记下讲述，继续观察';
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('softText').animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:340,easing:'ease-out'});
-  window.VideoFieldDetails?.sync({route,active,step:softStep,completed:!!states[route][active],finish(){states[route][active]=true;closeSoft();}},softPaint);
+  window.VideoFieldDetails?.sync({route,active,step:softStep,completed:!!states[route][active],
+   prepareFlowers:action=>withImage(objectImage(active,route,{id:'flowers'}),action),
+   finish(){states[route][active]=true;closeSoft();}},softPaint);
   if(story&&window.VideoCaptionBacktrack&&!window.VideoFieldDetails?.snapshot().detailView){
    const steps=['物件近景','物件观察',...c[route].map((_,index)=>'第'+(index+1)+'段材料')];
    window.VideoCaptionBacktrack.paint(caption,steps,photoOpen?-1:softStep+1,index=>{
@@ -64,16 +104,30 @@
   window.VideoFieldVoice?.sync({route,active,step:softStep,autoplay:voiceGesture===true});
   notify();
  }
- function openSoft(id){
-  if(closing||paused||blindTransitioning)return;window.VideoFieldDetails?.resetView();active=id;softOpener=document.activeElement;photoOpen=false;softStep=states[route][id]?0:(drafts[route][id]??-1);
+ function openSoft(id,saved){
+  if(closing||paused||blindTransitioning||!clues[id])return Promise.resolve(false);
+  const openingRoute=route,opener=document.activeElement,source=objectImage(id,route);
+  const detail=route==='onsite'&&id==='marks'&&saved?.detailView?.id==='flowers'?saved.detailView:null;
+  const enter=()=>{
+  if(closing||paused||blindTransitioning||route!==openingRoute)return;
+  if(saved)window.VideoFieldDetails?.load(saved,route);
+  else window.VideoFieldDetails?.resetView();
+  active=id;softOpener=opener;photoOpen=false;
+  softStep=saved&&Number.isInteger(saved.step)&&saved.step>=-1&&saved.step<=lastStep()?saved.step:states[route][id]?0:(drafts[route][id]??-1);
   $('softTitle').textContent=id==='wear'&&route==='ai'?'阳台 · 椅子':clues[id].title;$('softView').hidden=false;
-  const [x,y,w,h]=id==='wear'&&route==='ai'?[27,30,30,57]:clues[id].region;Object.assign($('softTrace').style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});const traceName=id==='wear'&&route==='ai'?'观察椅子':traceNames[id];$('softTraceLabel').textContent=traceName;$('softTrace').setAttribute('aria-label',traceName);
+  const region=route==='onsite'?fieldRegions[id]:id==='wear'?[27,30,30,57]:null;
+  const [x,y,w,h]=region||clues[id].region;Object.assign($('softTrace').style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});const traceName=id==='wear'&&route==='ai'?'观察椅子':traceNames[id];$('softTraceLabel').textContent=traceName;$('softTrace').setAttribute('aria-label',traceName);
   sceneElement.classList.add('observing');document.querySelectorAll('.hotspot').forEach(b=>b.inert=true);layoutCaption();syncControls();softPaint();
   const firstControl=story?[$('softTrace'),$('softNext')].find(button=>!button.hidden):null;
   (firstControl||$('softClose')).focus({preventScroll:true});
+  window.VideoFieldVoice?.warm(route,id);
+  if(route==='onsite'&&id==='marks')assets?.get(objectImage(id,route,{id:'flowers'}));
+  };
+  return withImage(detail?[source,objectImage(id,route,detail)]:source,enter);
  }
  let closePromise=null;
  function closeSoft(){
+  clearImageWait();
   window.VideoFieldVoice?.stop();
   if(closing)return closePromise;if($('softView').hidden)return Promise.resolve();closing=true;drafts[route][active]=softStep;
   closePromise=new Promise(resolve=>{
@@ -117,8 +171,10 @@
    for(const id of Array.isArray(data.completed)?data.completed:[])if(clues[id])states[route][id]=true;
    for(const [id,value] of Object.entries(data.drafts||{}))if(clues[id]&&Number.isInteger(value)&&value>=-1&&value<=clues[id][route].length)drafts[route][id]=value;
    light=route==='ai'?'day':(Object.hasOwn(bg,data.light)?data.light:'day');render();
-   if(clues[data.active]){openSoft(data.active);softStep=Number.isInteger(data.step)&&data.step>=-1&&data.step<=clues[data.active][route].length?data.step:-1;photoOpen=false;window.VideoFieldDetails?.load(data,route);softPaint();}else window.VideoFieldDetails?.load(data,route);
-  },snapshot,close:closeSoft,open:id=>{if(clues[id])openSoft(id);},review:id=>{if(clues[id]&&states[route][id])openSoft(id);}
+   if(clues[data.active])return openSoft(data.active,data);
+  },snapshot,close:closeSoft,
+  warm(kind){for(const id of Object.keys(clues))assets?.get(objectImage(id,kind));},
+  open:id=>openSoft(id),review:id=>{if(clues[id]&&states[route][id])return openSoft(id);}
  };
  render();
 })();

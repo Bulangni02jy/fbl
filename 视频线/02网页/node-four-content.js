@@ -1,7 +1,7 @@
 (() => {
  'use strict';
- const photo='../03素材与提示词/影像/风格试图/C09_newhome_style_S01_softday.png';
- const flowersImage='../03素材与提示词/影像/瓶身日期与小红花20261104/C06_flowers_film_frame_v06_award_20261126.png';
+ const photo='../03素材与提示词/影像/风格试图/C09_newhome_style_S01_softday.webp';
+ const flowersImage='../03素材与提示词/影像/瓶身日期与小红花20261104/C06_flowers_film_frame_v06_award_20261126.webp';
  const responseVersion='remembered-scene-v3';
  const defaults=()=>({revealed:1,draft:null,choice:null,sentText:'',view:'desktop',noticeRead:false,scroll:0});
  function frames(s){return window.VideoRecords?window.VideoRecords.frames(s):(s.nodeTwo.finalComposition?.length?s.nodeTwo.finalComposition:window.VideoNodeThreeContent.reviewFrames(s));}
@@ -9,7 +9,7 @@
   const list=frames(s),bottle=list.find(f=>f.id==='bottle'),balcony=list.find(f=>f.id==='wear');
   const flowers=s.route==='onsite'&&list.some(f=>f.id==='marks'&&/C06_heightmarks_flowers_/.test(f.image||''));
   const messages=[];
-  const flowersAttachment=flowers?{index:messages.length,src:list.some(f=>f.id==='marks'&&/flowers_v04_award_20261126/.test(f.image||''))?flowersImage:flowersImage.replace('C06_flowers_film_frame_v06_award_20261126.png','C06_flowers_film_frame_v05_left_background_20261117.png')}:null;
+  const flowersAttachment=flowers?{index:messages.length,src:list.some(f=>f.id==='marks'&&/flowers_v04_award_20261126/.test(f.image||''))?flowersImage:flowersImage.replace('C06_flowers_film_frame_v06_award_20261126.webp','C06_flowers_film_frame_v05_left_background_20261117.webp')}:null;
   if(flowers)messages.push(
    '昨晚陪妈妈看片，我才看清门框边那几朵小红花还在。',
    '小时候在学校得了贴纸，我一回家就往那儿贴。没想到还留着。'

@@ -8,7 +8,12 @@
  function load(saved={},route){seen=route==='onsite'?{date:saved.details?.date===true,flowers:saved.details?.flowers===true}:{};const v=saved.detailView;view=route==='onsite'&&data[v?.id]&&data[v.id].clue===saved.active&&Number.isInteger(v.step)&&v.step>=0&&v.step<data[v.id].lines.length?{id:v.id,step:v.step}:null;}
  function snapshot(){return {details:{...seen},mainObserved:{...mainObserved},detailView:view?{...view}:null};}
  function mount(){if(mounted)return;mounted=true;const host=document.querySelector('.soft-image'),actions=document.querySelector('.soft-actions');
-  for(const [id,d]of Object.entries(data)){const b=document.createElement('button');b.type='button';b.id='fieldInspect'+(id==='date'?'Date':'Flowers');b.className='field-detail-hotspot';b.setAttribute('aria-label',d.label);b.title=d.label;const [x,y,w,h]=d.region;Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});b.onclick=()=>{if(current?.route!=='onsite'||current.active!==d.clue)return;view={id,step:0};if(id==='date')seen.date=true;repaint();back.focus();};host.append(b);buttons[id]=b;}
+  for(const [id,d]of Object.entries(data)){const b=document.createElement('button');b.type='button';b.id='fieldInspect'+(id==='date'?'Date':'Flowers');b.className='field-detail-hotspot';b.setAttribute('aria-label',d.label);b.title=d.label;const [x,y,w,h]=d.region;Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});b.onclick=()=>{
+   if(current?.route!=='onsite'||current.active!==d.clue)return;
+   const show=()=>{if(current?.active!==d.clue)return;view={id,step:0};if(id==='date')seen.date=true;repaint();back.focus();};
+   if(id==='flowers')current.prepareFlowers(show);
+   else show();
+  };host.append(b);buttons[id]=b;}
   back=document.createElement('button');back.type='button';back.id='fieldDetailBack';back.textContent='返回物件观察';back.onclick=()=>{view=null;repaint();};
   next=document.createElement('button');next.type='button';next.id='fieldDetailNext';next.onclick=()=>{if(!view)return;if(view.step<data[view.id].lines.length-1){view.step++;if(view.id==='flowers'&&view.step===2)seen.flowers=true;}else view=null;repaint(true);};
   finish=document.createElement('button');finish.type='button';finish.id='fieldObservationFinish';finish.textContent='完成本处观察，返回全景';finish.onclick=()=>current?.finish();actions.append(back,next,finish);
@@ -27,7 +32,6 @@
   }
   document.querySelector('.soft-image').classList.toggle('field-date-zoom',view?.id==='date');
   document.querySelector('.soft-image').classList.toggle('field-flowers-close',view?.id==='flowers');
-  if(view?.id==='flowers'){const image=document.getElementById('softObject');image.src=(window.VIDEO_NODE_ONE?.assetBase||'../../../03素材与提示词/影像/')+'瓶身日期与小红花20261104/C06_flowers_close_v03_award_20261126.png';image.alt='门框刻线旁的两枚旧小红花：上方深红贴纸左下缘微翘，下方浅色贴纸右上侧卷起并露出纸背';}
   if(!view)return;
   for(const id of ['softTrace','softPrevious','softNext','softPhoto'])document.getElementById(id).hidden=true;
   const d=data[view.id],[who,text]=d.lines[view.step],box=document.getElementById('softText'),small=document.createElement('small'),p=document.createElement('p');window.VideoSpeakerIcons.render(small,who);p.textContent=text;box.replaceChildren(small,p);

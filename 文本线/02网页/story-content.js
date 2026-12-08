@@ -458,9 +458,8 @@ const STORY_CONTENT = {
 
 // 与已确认的执行清单同步；时间状态不依赖旧 backgrounds/visualState 文案。
 STORY_CONTENT.sceneTiming = {
-  // 与五时段验收页一致：每个相邻光线状态使用同一过渡时长。
-  segmentDurationMs: 2600,
-  crossDayDurationMs: 1500,
+  segmentDurationMs: 620,
+  crossDayDurationMs: 650,
   nightHoldMs: 1200,
   entries: {
     1: { day: 1, time: 'morning' },

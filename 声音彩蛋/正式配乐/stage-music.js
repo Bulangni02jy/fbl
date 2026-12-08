@@ -1,8 +1,12 @@
 (() => {
   const base = new URL('.', document.currentScript.src);
-  const tracks = ['', '01-observe.wav', '02-assemble.wav', '03-respond.wav', '04-open.wav'];
+  const tracks = ['', '01-observe.mp3', '02-assemble.mp3', '03-respond.mp3', '04-open.mp3'];
 
   function createLegacyStoryMusic(opening, onChange) {
+    if (opening.pathname?.endsWith('/window-theme-loop.wav')) {
+      opening = new URL(opening);
+      opening.pathname = opening.pathname.replace(/\.wav$/, '.mp3');
+    }
     const player = new Audio(opening);
     player.loop = true;
     player.preload = 'none';

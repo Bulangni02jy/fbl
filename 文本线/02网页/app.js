@@ -30,6 +30,7 @@ let pressureTimer = null;
 let polaroidWipeTimer = null;
 let pressureLastAt = 0;
 let sceneImagesWaitStarted = null;
+let lastDecodedTextScene = 'morning';
 const sceneTimeOrder = ['morning', 'noon', 'afternoon', 'evening', 'night'];
 const sceneBackgrounds = {
   morning: { label: '上午', visualTime: '08:45', cupLevel: 'current', light: 'assets/images/backgrounds/layered/desk-light-morning-0845-v01.webp', cup: '' },
@@ -40,12 +41,26 @@ const sceneBackgrounds = {
 };
 const sceneBaseImage = 'assets/images/backgrounds/layered/desk-base-neutral-v01.webp';
 let openingRoomWarmed = false;
+const warmedTextImages = new Map();
+function warmTextScene(time) {
+  const scene = sceneBackgrounds[time];
+  if (!scene) return;
+  for (const source of [scene.light, scene.cup, scene.atmosphere].filter(Boolean)) {
+    if (warmedTextImages.has(source)) continue;
+    const image = new Image();
+    image.fetchPriority = 'low';
+    image.onerror = () => warmedTextImages.delete(source);
+    image.src = source;
+    warmedTextImages.set(source, image);
+  }
+}
 function warmOpeningRoom() {
   if (openingRoomWarmed) return;
   openingRoomWarmed = true;
   const blinds = 'assets/images/ui/window-blinds/layers/';
   for (const image of [sceneBaseImage, sceneBackgrounds.morning.light,
     blinds + 'WB-02_closed-slats-body.webp', blinds + 'WB-01_fixed-window-frame.webp',
+    blinds + 'WB-03_open-stacked-slats.webp',
     blinds + 'WB-04_pull-cord-handle.webp']) {
     const preload = document.createElement('link');
     preload.rel = 'preload';
@@ -301,7 +316,10 @@ function showOpeningBriefingPage(step) {
   if (!pages) return false;
   const next = Number(pages.dataset.briefingPage) + step;
   if (next < 0 || next > 2) return false;
-  if (next === 1) warmOpeningRoom();
+  if (next === 1) {
+    warmOpeningRoom();
+    window.warmOpeningScore?.();
+  }
   pages.dataset.briefingPage = String(next);
   const isGameplay = next === 2;
   pages.querySelectorAll('.briefing-page').forEach((page, index) => {
@@ -343,6 +361,7 @@ function renderText() {
   if (!state.openingComplete && !state.briefingDismissed) return renderOpeningBriefing();
   if (state.storyStep === 'final') return renderFinalAnalysis();
   const entry = getEntry();
+  if (state.openingComplete) warmTextScene(sceneTimeOrder[sceneTimeOrder.indexOf(state.sceneTime) + 1]);
   const visuals = sceneVisuals();
   const sceneBackgroundHtml = sceneLayersForRender().map(key => {
     const scene = sceneBackgrounds[key];
@@ -861,7 +880,7 @@ function editorChatSession() {
 }
 function renderTimedEditorReply(message, index, route) {
   const voice = route === 'p3' && index === 0;
-  return `<div class="editor-chat-row"><span class="editor-chat-avatar" role="img" aria-label="责任编辑的头像"></span><div class="editor-chat-message">${voice ? '<small>语音 00:08</small>' : ''}${voice ? '<audio class="editor-reminder-voice" controls preload="metadata" src="assets/audio/editor-deadline-reminder-v01.wav" aria-label="播放责任编辑的催稿语音" style="display:block;width:300px;max-width:100%;margin:10px 0" onplay="if(state.paused){this.pause()}else{this.volume=(window.MessageSound?.volume()??100)/100}"></audio>' : ''}<p>${message}</p></div></div>`;
+  return `<div class="editor-chat-row"><span class="editor-chat-avatar" role="img" aria-label="责任编辑的头像"></span><div class="editor-chat-message">${voice ? '<small>语音 00:08</small>' : ''}${voice ? '<audio class="editor-reminder-voice" controls preload="metadata" src="assets/audio/editor-deadline-reminder-v01.mp3" aria-label="播放责任编辑的催稿语音" style="display:block;width:300px;max-width:100%;margin:10px 0" onplay="if(state.paused){this.pause()}else{this.volume=(window.MessageSound?.volume()??100)/100}"></audio>' : ''}<p>${message}</p></div></div>`;
 }
 function sendNodeThreeEditor() {
   if (getEntry()?.node !== 3 || state.storyStep !== 'explore' || !state.nodeThreeEditorOpen || state.paused) return;
@@ -1570,6 +1589,12 @@ function render() {
   if (state.view === 'text') {
     MASCOT_SYSTEM.mount(getMascotContext());
     TextPerception.sync();
+    updateBackgroundOpacity();
+    for (const background of app.querySelectorAll('.scene-background')) {
+      Promise.allSettled([...background.querySelectorAll('img')].map(image => image.decode())).then(() => {
+        if (background.isConnected) updateBackgroundOpacity();
+      });
+    }
     window.requestAnimationFrame(syncSourceConnector);
   }
   lastObjectSurfaceKey = objectSurfaceKey;
@@ -1935,6 +1960,7 @@ function advanceReading() {
 }
 
 function resetText() {
+  lastDecodedTextScene = 'morning';
   cancelPolaroidWipe();
   TextPerception.reset();
   stopPressureTimer();
@@ -1990,7 +2016,7 @@ function sceneVisuals() {
   return visuals;
 }
 function sceneLayersForRender() {
-  if (!state.backgroundTransitioning) return [state.sceneTime];
+  if (!state.backgroundTransitioning) return [...new Set([lastDecodedTextScene, state.sceneTime])];
   const start = sceneTimeOrder.indexOf(state.previousSceneTime);
   const end = sceneTimeOrder.indexOf(state.sceneTime);
   if (state.fadeMode === 'result' && start >= 0 && end > start) {
@@ -2000,9 +2026,14 @@ function sceneLayersForRender() {
 }
 function updateBackgroundOpacity() {
   const visuals = sceneVisuals();
-  document.querySelectorAll('.scene-background[data-scene-time]').forEach((background) => {
+  const backgrounds = [...document.querySelectorAll('.scene-background[data-scene-time]')];
+  const available = backgrounds.filter(background => [...background.querySelectorAll('img')].every(image => image.complete && image.naturalWidth > 0));
+  const fallback = available.find(background => background.dataset.sceneTime === state.previousSceneTime) || available[0];
+  const visible = available.some(background => visuals[background.dataset.sceneTime].opacity > 0);
+  if (available.some(background => background.dataset.sceneTime === state.sceneTime)) lastDecodedTextScene = state.sceneTime;
+  backgrounds.forEach((background) => {
     const visual = visuals[background.dataset.sceneTime];
-    background.style.opacity = String(visual.opacity);
+    background.style.opacity = String(available.includes(background) ? (!visible && background === fallback ? 1 : visual.opacity) : 0);
     background.style.zIndex = String(visual.zIndex);
   });
 }
@@ -2056,8 +2087,8 @@ function tickSceneTimeline(now) {
 function sceneImagesReady(now) {
   sceneImagesWaitStarted ??= now;
   // A stalled decorative image must not block story progression.
-  return now - sceneImagesWaitStarted >= 2000 ||
-    [...document.querySelectorAll('.scene-background img')].every(image => image.complete);
+  return now - sceneImagesWaitStarted >= 1150 ||
+    [...document.querySelectorAll('.scene-background img')].every(image => image.complete && image.naturalWidth > 0);
 }
 function completeResult() {
   if (resultTiming(state.currentResult).holdNight) {
@@ -2117,7 +2148,7 @@ function changeSceneTime(nextTime, label = '', showTime = false, mode = 'cross-d
     const fromIndex = sceneTimeOrder.indexOf(state.previousSceneTime);
     const toIndex = sceneTimeOrder.indexOf(state.sceneTime);
     const segmentCount = Math.max(1, toIndex - fromIndex);
-    state.fadeDuration = STORY_CONTENT.sceneTiming.segmentDurationMs * segmentCount;
+    state.fadeDuration = Math.min(1350, STORY_CONTENT.sceneTiming.segmentDurationMs * segmentCount);
   } else state.fadeDuration = STORY_CONTENT.sceneTiming.crossDayDurationMs;
   window.clearTimeout(timeIntroTimer);
   render();
@@ -2367,10 +2398,39 @@ function animateBlindClose() {
   }));
   blindTransitionTimer = window.setTimeout(finishBlindClose, 760);
 }
-function togglePause() {
+async function togglePause() {
   if (state.view !== 'text' || state.activeObject || state.planeClosing || state.blindTransitioning || state.storyStep === 'final') return;
   if (!state.openingComplete) {
     if (!state.briefingDismissed) return;
+    const control = document.querySelector('[data-action="toggle-pause"]');
+    if (!control || control.disabled) return;
+    const scene = control.closest('.scene-window');
+    const images = [...scene.querySelectorAll('.scene-background[data-scene-time="' + state.sceneTime + '"] img,.blind-layer,.blind-cord,.pause-shutter img')];
+    if (images.some(image => !image.complete || !image.naturalWidth)) {
+      const panel = document.querySelector('.interaction-panel');
+      const notice = panel.querySelector('.opening-scene-status') || document.createElement('p');
+      notice.className = 'opening-scene-status';
+      notice.setAttribute('role', 'status');
+      notice.textContent = '正在加载书房画面…';
+      panel.append(notice);
+      control.disabled = true;
+      let timer;
+      const ready = await Promise.race([
+        Promise.all(images.map(image => image.decode())).then(() => true, () => false),
+        new Promise(resolve => { timer = setTimeout(() => resolve(false), 10000); })
+      ]);
+      clearTimeout(timer);
+      if (!control.isConnected || state.view !== 'text') return;
+      control.disabled = false;
+      if (!ready) {
+        notice.textContent = '书房画面暂未加载成功，请再拉一次重试。';
+        for (const image of images) {
+          if (image.complete && !image.naturalWidth) image.src = image.src;
+        }
+        return;
+      }
+      notice.remove();
+    }
     state.openingComplete = true;
     state.timeLabel = nodeTimeLabel(getEntry());
     state.timeIntroVisible = true;

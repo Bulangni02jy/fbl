@@ -35,7 +35,7 @@
  function voiceRow(text){
   const item=row(),bubble=item.lastChild;
   const player=el('audio','n4-voice-player');
-  player.src='assets/audio/customer-disclosure-voice-v03.wav';
+  player.src='assets/audio/customer-disclosure-voice-v03.mp3';
   player.controls=true;
   player.preload='metadata';
   player.volume=(window.MessageSound?.volume()??100)/100;

@@ -30,8 +30,8 @@
   notebookWriting.playbackRate = 0.85;
   notebookWriting.preservesPitch = true;
   const music = window.createStoryMusic(new URL('assets/audio/window-theme-loop.wav', document.currentScript.src), syncButtons);
-  const doorReconstruction = new Audio(new URL('assets/audio/door-sound-reconstruction.wav?v=field-recordings', document.currentScript.src));
-  const driverInterview = new Audio(new URL('assets/audio/driver-waiting-interview-v01.wav', document.currentScript.src));
+  const doorReconstruction = new Audio(new URL('assets/audio/door-sound-reconstruction.mp3?v=field-recordings', document.currentScript.src));
+  const driverInterview = new Audio(new URL('assets/audio/driver-waiting-interview-v01.mp3', document.currentScript.src));
   const fieldClips = [
     {audio: doorReconstruction, selector: '[data-door-reconstruction]'},
     {audio: driverInterview, selector: '[data-driver-interview]'}
