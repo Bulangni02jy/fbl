@@ -1,6 +1,8 @@
 window.EndingGardenTools = (frame, channel, { restart, home }) => {
   const overlay = document.createElement('div');
   overlay.className = 'centered-scene-frame garden-frame garden-overlay';
+  const actorSlot = document.createElement('div');
+  actorSlot.className = 'garden-actor-slot garden-inherited-mascot';
   const nav = document.createElement('nav');
   nav.className = 'home-functions garden-functions';
   nav.setAttribute('aria-label', '尾页功能');
@@ -15,7 +17,7 @@ window.EndingGardenTools = (frame, channel, { restart, home }) => {
     <button type="button" data-garden-action="back">返回回顾</button>
     <button type="button" data-garden-action="restart">重新开始</button>
     <button type="button" data-garden-action="home">返回入口</button>`;
-  overlay.append(nav);
+  overlay.append(actorSlot, nav);
 
   const soundButton = nav.querySelector('[data-message-sound]');
   const setSoundLabel = () => {
@@ -38,5 +40,5 @@ window.EndingGardenTools = (frame, channel, { restart, home }) => {
     frame.contentWindow?.postMessage({channel, type: 'control', action}, location.protocol === 'file:' ? '*' : location.origin);
   });
   function setCurtain(phase) { overlay.dataset.curtainPhase=phase; }
-  return {overlay, setPaused, setCurtain, home};
+  return {overlay, actorSlot, setPaused, setCurtain, home};
 };

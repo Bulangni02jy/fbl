@@ -2,7 +2,7 @@
 .garden{isolation:isolate;container-type:inline-size;filter:drop-shadow(0 3px 12px #4b557b26)}
 .art,.background{position:absolute;inset:0;width:100%;height:100%}.art{isolation:isolate;clip-path:inset(0 round 2.8% / 4.474%)}.background{object-fit:fill;z-index:0}
 #garden-wind,#garden-foreground{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#garden-wind{z-index:4}#garden-foreground{z-index:5}
-.actor{position:absolute;left:14.5%;top:18.5%;width:30%;height:64.5%;z-index:3;pointer-events:none;filter:drop-shadow(0 3px 8px #9ba7dc30)}
+.actor{z-index:3;filter:drop-shadow(0 3px 8px #9ba7dc30)}
 .actor-static,.actor canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.actor canvas{display:block}.actor.live .actor-static{visibility:hidden}
 .actor-ground{position:absolute;z-index:2;left:21%;top:76.4%;width:18%;height:4.2%;border-radius:50%;background:radial-gradient(ellipse,#72769c4d 0%,#9795bb28 42%,transparent 72%);filter:blur(4px);pointer-events:none}
 .actor-ground::after{content:"";position:absolute;inset:-50% -20%;border-radius:50%;background:radial-gradient(ellipse,#d6e9ef50,transparent 68%)}
@@ -20,7 +20,7 @@
 button{font:inherit;font-size:clamp(12px,1cqw,16px);cursor:pointer;color:#72658b;background:#fcf8ff9c;border:1px solid #b8aacb;border-radius:9px;padding:6px 13px}button:hover{background:#fff9}button:focus-visible{outline:2px solid #796393;outline-offset:3px}
 #error{position:absolute;top:40%;left:45%;max-width:35%}[hidden]{display:none!important}.is-paused .bubble{animation-play-state:paused}
 @keyframes arrive{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:none}}
-@media(max-width:700px){.garden{overflow:hidden}.art{clip-path:none}.background{object-fit:cover;opacity:.9}.actor{left:calc(50% - 110px);top:1%;width:220px;height:293px}.actor-ground{display:none}.dialogue{left:6%;top:36%;width:88%;height:51%;padding:8px}#bubbles{gap:12px}.bubble{font-size:14px;line-height:1.65;padding:11px 16px;border-radius:22px}.controls{left:5%;right:5%;bottom:3%;gap:9px;justify-content:center}button{font-size:13px;padding:6px 10px}#progress,#finished{font-size:11px}}
+@media(max-width:700px) and (orientation:portrait){.garden{overflow:hidden}.art{clip-path:none}.background{object-fit:cover;opacity:.9}.actor-ground{display:none}.dialogue{left:6%;top:36%;width:88%;height:51%;padding:8px}.bubble{font-size:14px;line-height:1.65;padding:11px 16px;border-radius:22px}.controls{left:5%;right:5%;bottom:3%;gap:9px;justify-content:center}button{font-size:13px;padding:6px 10px}#progress,#finished{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.bubble{animation:none}}
 
 /* Match the homepage's blue-violet ambient surround and complete-frame fit. */
@@ -28,9 +28,18 @@ body{isolation:isolate;background:#b7b9d5}
 body::before{content:"";position:fixed;inset:-100px;z-index:-2;pointer-events:none;background:url('../../公共资料/首页视觉/小花海_构图草案_v19.png') center/cover no-repeat;filter:blur(65px) saturate(.72) brightness(.88)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:#c3c4df26}
 .garden-embedded .controls > button { display:none; }
-@media(max-width:700px){.garden-embedded .actor{top:12%;height:24%}}
+
 @media(max-width:380px){#bubbles{gap:9px}.bubble{padding:8px 12px;line-height:1.55}.dialogue{padding:6px}#finished{margin-top:6px}}
 #bubbles{gap:clamp(24px,2.3cqw,36px)}
+@media(max-width:700px) and (orientation:portrait){#bubbles{gap:clamp(9px,3cqw,12px)}}
+@media(orientation:landscape) and (max-height:520px){
+  .dialogue{top:26%;width:49%;height:63%;padding:4px 5px}
+  #bubbles{gap:10px;padding-bottom:9px}
+  .bubble{font-size:clamp(11px,1.9cqw,14px);line-height:1.45;padding:5px 9px;border-radius:14px}
+  .bubble::before{left:8px;bottom:-7px;width:15px;height:10px}
+  .bubble::after{left:14px;width:7px;height:2px}
+  #finished{margin-top:4px}
+}
 .dialogue{transition:opacity .45s ease}
 .garden-curtain-active .dialogue{opacity:0;pointer-events:none}
 .garden-curtain{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}

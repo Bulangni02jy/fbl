@@ -37,7 +37,7 @@
  function openGarden(){
   const entry=$('.ve-garden-entry');
   if(!garden){
-   garden=el('dialog','ve-garden');
+   garden=el('dialog','ve-garden garden-viewport');
    garden.setAttribute('aria-label','《留痕》尾页');
    const frame=el('iframe','ve-garden-frame');
    frame.title='《留痕》花田尾页';
@@ -58,7 +58,7 @@
      const showFreshActor=!motion||motion.state==='smile'&&!motion.motion;
      const mascot=$('.ve-mascot');
      const advice=window.VideoEndingAdvice?.resolve(lastState)??{id:'video-farewell',messages:['谢谢你，陪我把这段故事走完。']};
-     if(!showFreshActor&&mascot)tools.overlay.append(mascot);
+     if(!showFreshActor&&mascot)tools.actorSlot.append(mascot);
      frame.contentWindow.postMessage({
       channel:'video-ending-garden',
       type:'init',
@@ -77,7 +77,7 @@
    document.body.append(garden);
   }
   garden.showModal();
-  garden.querySelector('iframe').src='../../文本线/02网页/ending-garden.html?line=video&v=20261207-finale';
+  garden.querySelector('iframe').src='../../文本线/02网页/ending-garden.html?line=video&v=20261208-layout';
  }
  function mount(){
   if(root)return;
