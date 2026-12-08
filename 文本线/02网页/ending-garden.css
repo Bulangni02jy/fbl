@@ -33,9 +33,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 #bubbles{gap:clamp(24px,2.3cqw,36px)}
 @media(max-width:700px) and (orientation:portrait){#bubbles{gap:clamp(9px,3cqw,12px)}}
 @media(orientation:landscape) and (max-height:520px){
-  .dialogue{top:26%;width:49%;height:63%;padding:4px 5px}
-  #bubbles{gap:10px;padding-bottom:9px}
-  .bubble{font-size:clamp(11px,1.9cqw,14px);line-height:1.45;padding:5px 9px;border-radius:14px}
+  .dialogue{top:24%;width:52%;height:65%;padding:4px 5px}
+  #bubbles{gap:9px;padding-bottom:7px}
+  .bubble{font-size:clamp(11px,1.9cqw,14px);line-height:1.4;padding:4px 8px;border-radius:14px}
   .bubble::before{left:8px;bottom:-7px;width:15px;height:10px}
   .bubble::after{left:14px;width:7px;height:2px}
   #finished{margin-top:4px}
