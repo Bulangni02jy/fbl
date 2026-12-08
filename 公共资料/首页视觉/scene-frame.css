@@ -56,6 +56,19 @@
   margin: 0;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .garden-inherited-mascot :is(.text-state-mouth,.video-state-mouth) > path {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .garden-inherited-mascot [data-expression="round"] :is(.text-state-mouth,.video-state-mouth) > path {
+    scale: calc(1 - .24 * var(--garden-speech, 0)) calc(1 - .8 * var(--garden-speech, 0));
+  }
+  .garden-inherited-mascot [data-expression="flat"] :is(.text-state-mouth,.video-state-mouth) > path {
+    scale: calc(1 - .24 * var(--garden-speech, 0)) calc(1 + 2.1 * var(--garden-speech, 0));
+  }
+}
+
 @media (max-width: 700px) and (orientation: portrait) {
   .centered-scene-frame.garden-frame {
     width: 96vw;

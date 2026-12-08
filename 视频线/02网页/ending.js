@@ -50,6 +50,7 @@
     if(!garden.open||event.source!==frame.contentWindow||event.data?.channel!=='video-ending-garden')return;
     if(location.protocol!=='file:'&&event.origin!==location.origin)return;
     if(event.data.type==='curtain')tools.setCurtain(event.data.phase);
+    if(event.data.type==='speech')tools.setSpeech(event.data.amount);
     if(event.data.type==='home')tools.home();
     if(event.data.type==='back')garden.close();
     if(event.data.type==='progress')tools.setPaused(Boolean(event.data.progress?.paused));
@@ -77,7 +78,7 @@
    document.body.append(garden);
   }
   garden.showModal();
-  garden.querySelector('iframe').src='../../文本线/02网页/ending-garden.html?line=video&v=20261208-layout';
+  garden.querySelector('iframe').src='../../文本线/02网页/ending-garden.html?line=video&v=20261208-speech';
  }
  function mount(){
   if(root)return;

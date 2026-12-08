@@ -39,6 +39,12 @@ window.EndingGardenTools = (frame, channel, { restart, home }) => {
     if (action === 'home') return home();
     frame.contentWindow?.postMessage({channel, type: 'control', action}, location.protocol === 'file:' ? '*' : location.origin);
   });
-  function setCurtain(phase) { overlay.dataset.curtainPhase=phase; }
-  return {overlay, actorSlot, setPaused, setCurtain, home};
+  function setSpeech(amount) {
+    actorSlot.style.setProperty('--garden-speech', String(amount));
+  }
+  function setCurtain(phase) {
+    overlay.dataset.curtainPhase=phase;
+    if (phase === 'closing' || phase === 'closed') setSpeech(0);
+  }
+  return {overlay, actorSlot, setPaused, setSpeech, setCurtain, home};
 };
