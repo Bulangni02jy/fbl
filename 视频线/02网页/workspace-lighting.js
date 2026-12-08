@@ -60,9 +60,12 @@
   request=active?requestAnimationFrame(tick):null;
  }
  function set(stack,target){const to=Math.min(stack.layers.length-1,Math.max(0,order.indexOf(target.time))),key=target.day+':'+to;if(stack.key===key)return;const first=stack.key===null,crossDay=!first&&stack.key.split(':')[0]!==String(target.day);stack.key=key;
-  loadLayer(stack,to);
+  const layerReady=loadLayer(stack,to);
   if(first)stack.fallback.src=asset(stack.states[to].image);
-  const instant=!stack.root.classList.contains('is-ready')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const instant=target.instant||!stack.root.classList.contains('is-ready')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(instant&&layerReady){
+   stack.transition=null;stack.root.classList.add('is-ready');paint(stack,oneHot(to,stack.layers.length));return;
+  }
   stack.transition={from:[...stack.weights],to,elapsed:0,duration:instant?0:crossDay?500:740,deadline:performance.now()+12500};if(!request){last=performance.now();request=requestAnimationFrame(tick);}
   if(stack.states[to+1])assets?.get(asset(stack.states[to+1].image));
  }
@@ -78,7 +81,7 @@
   set(entries[environment],target);element.dataset.environment=environment;element.dataset.time=target.time;
  }
  function resolve(s){return window.VideoSceneTimeline.resolve(s);}
- function update(s){const timing=resolve(s);setTime(timing);
+ function update(s){const timing=resolve(s);setTime({...timing,instant:s.stage==='materialWrap'});
   if(fieldStack&&s.route==='onsite'){const time=timing.fieldTime==='night'?'evening':timing.fieldTime;document.body.dataset.fieldTime=time;if(['onsite','field-record'].includes(timing.scene))set(fieldStack,{day:timing.scene==='field-record'?3:timing.day,time});}
   if(s.route==='onsite'){
    const source=document.getElementById('source'),detail=document.getElementById('softSource');
@@ -94,5 +97,12 @@
   }
   return asset(workspace[Math.max(0,order.indexOf(timing.time))].image);
  }
- window.VideoWorkspaceLighting={update,resolve,setTime,setSurface,source,alphas,periods};
+ function warmReturn(){
+  mount();
+  const stack=workspaceStacks[0];
+  if(!stack)return;
+  const night=workspace.length-1,entry=assets?.get(asset(workspace[night].image));
+  if(entry)entry.done.then(ready=>{if(ready)loadLayer(stack,night);});
+ }
+ window.VideoWorkspaceLighting={update,resolve,setTime,setSurface,source,warmReturn,alphas,periods};
 })();

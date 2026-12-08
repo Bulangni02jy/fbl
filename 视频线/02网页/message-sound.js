@@ -171,11 +171,19 @@
     cue.play().catch(() => {});
   }
 
+  function warmCue(cue) {
+    if (!enabled || cue.preload === 'auto') return;
+    cue.preload = 'auto';
+    cue.load();
+  }
+
   window.MessageSound = {
     enabled: () => enabled,
     volume: () => volume,
     setActive(value) { active = value; syncMusic(); },
     setMusicStage: music.setStage,
+    warmChat() { warmCue(customerSend); },
+    warmDelivery() { warmCue(deliverySent); },
     syncVoiceVolume: applyVolume,
     setOldHouse(value) {
       if (oldHouseActive === value) return;

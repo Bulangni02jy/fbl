@@ -1,7 +1,7 @@
 (()=>{
  const back=document.getElementById('garden-wind'),front=document.getElementById('garden-foreground'),garden=document.querySelector('.garden');
  const image=new Image(),reduced=matchMedia('(prefers-reduced-motion:reduce)');
- let clock=0,last=performance.now(),paused=false,ready=false,clumps=[],width=1585,height=992;
+ let clock=0,last=performance.now(),lastPaint=0,paused=false,ready=false,clumps=[],width=1585,height=992;
  function layout(){
   const mobile=innerWidth<=700; width=mobile?390:1585;height=mobile?Math.round(390*innerHeight/innerWidth):992;
   for(const canvas of [back,front]){canvas.width=width;canvas.height=height;}
@@ -24,7 +24,7 @@
   }
   garden.dataset.windTime=clock.toFixed(3);garden.dataset.windState=JSON.stringify(states);
  }
- function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(ready&&!paused&&!document.hidden&&!reduced.matches){clock+=dt;draw();}requestAnimationFrame(tick);}
+ function tick(now){if(now-lastPaint>=31){const dt=Math.min(.06,(now-last)/1000);last=now;lastPaint=now;if(ready&&!paused&&!document.hidden&&!reduced.matches){clock+=dt;draw();}}requestAnimationFrame(tick);}
  window.GardenWind={setPaused(value){paused=value;garden.classList.toggle('is-paused',value);},restart(){clock=0;draw();},snapshot:()=>({ready,clock,paused})};
- image.onload=()=>{ready=true;layout();};image.src=window.GardenFlowerSource;addEventListener('resize',()=>{if(ready)layout();});reduced.addEventListener('change',()=>{if(ready)draw();});requestAnimationFrame(tick);
+ image.onload=()=>{ready=true;layout();};image.fetchPriority='low';image.src=window.GardenFlowerSource||'assets/images/ui/ending-garden/wind-flower-web-v1.webp';addEventListener('resize',()=>{if(ready)layout();});reduced.addEventListener('change',()=>{if(ready)draw();});requestAnimationFrame(tick);
 })();

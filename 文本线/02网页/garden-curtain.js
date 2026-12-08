@@ -49,5 +49,5 @@
     garden.dataset.curtainWait=wait.toFixed(3);garden.dataset.curtainProgress=progress.toFixed(4);requestAnimationFrame(frame);
   }
   image.onload=()=>{ready=true;garden.dataset.curtainReady='true';};
-  image.src='../../公共资料/首页视觉/帘幕完全闭合_样式_v24.png';state('reading');requestAnimationFrame(frame);
+  image.fetchPriority='low';image.src='assets/images/ui/ending-garden/curtain-web-v1.webp';state('reading');requestAnimationFrame(frame);
 })();

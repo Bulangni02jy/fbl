@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const E=window.VideoEndingContent;
- let root,dialog,garden,lastState,lastTab;
+ let root,dialog,garden,gardenTools,lastState,lastTab;
  const $=s=>root.querySelector(s),el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
  const btn=(label,fn,cls='ve-link')=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;return b;};
  function ui(s){const u=s.nodeFour.endingRead||{};return {tab:u.tab==='overview'?'overview':'trace',trace:Number.isInteger(u.trace)&&u.trace>=0&&u.trace<E.names.length?u.trace:null};}
@@ -41,11 +41,12 @@
    garden.setAttribute('aria-label','《留痕》尾页');
    const frame=el('iframe','ve-garden-frame');
    frame.title='《留痕》花田尾页';
-   const tools=EndingGardenTools(frame,'video-ending-garden',{
+   const tools=gardenTools=EndingGardenTools(frame,'video-ending-garden',{
     restart:()=>document.getElementById('restart').click(),
     home:()=>document.getElementById('home').click()
    });
    garden.append(frame,tools.overlay);
+   garden.addEventListener('garden-cancel',()=>garden.close());
    addEventListener('message',event=>{
     if(!garden.open||event.source!==frame.contentWindow||event.data?.channel!=='video-ending-garden')return;
     if(location.protocol!=='file:'&&event.origin!==location.origin)return;
@@ -53,6 +54,7 @@
     if(event.data.type==='speech')tools.setSpeech(event.data.amount);
     if(event.data.type==='home')tools.home();
     if(event.data.type==='back')garden.close();
+    if(event.data.type==='presented'){tools.setReady(true);frame.focus({preventScroll:true});}
     if(event.data.type==='progress')tools.setPaused(Boolean(event.data.progress?.paused));
     if(event.data.type==='ready'){
      const motion=lastState.mascotMotion;
@@ -65,7 +67,7 @@
       type:'init',
       advice:{...advice,showFreshActor}
      },location.protocol==='file:'?'*':location.origin);
-     frame.focus({preventScroll:true});
+
     }
    });
    garden.addEventListener('close',()=>{
@@ -77,8 +79,9 @@
    });
    document.body.append(garden);
   }
+  gardenTools.setReady(false);
   garden.showModal();
-  garden.querySelector('iframe').src='../../文本线/02网页/ending-garden.html?line=video&v=20261208-speech';
+  garden.querySelector('iframe').src='../../文本线/02网页/ending-garden.html?line=video&v=20261208-responsive';
  }
  function mount(){
   if(root)return;
@@ -198,6 +201,7 @@
   mount();
   const entering=root.hidden;
   root.hidden=s.stage!=='ending';
+  if(!root.hidden)EndingGardenTools.warm('../../文本线/02网页/ending-garden.html');
   if(root.hidden){if(dialog.open)dialog.close();if(garden?.open)garden.close();return;}
   const reading=ui(s);
   draw(s,{reveal:entering&&reading.tab==='trace'&&reading.trace===null});

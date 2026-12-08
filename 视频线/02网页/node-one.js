@@ -60,7 +60,7 @@
  function gate(){
   const data=state.exploration,blocked=deskPaused||deskMoving||data.paused||data.transitioning,missing=ids.filter(id=>!data.completed?.includes(id));
   const photoMode=state.route==='ai',viewingPhoto=!!data.active;
-  let finishVisit=$('finishFieldVisit');if(!finishVisit){finishVisit=document.createElement('button');finishVisit.id='finishFieldVisit';finishVisit.className='story-text-link';finishVisit.textContent='结束现场观察，整理记录 ›';finishVisit.onclick=()=>{if(allDone()&&!state.exploration.active)go('materialWrap');};$('explorePanel').append(finishVisit);}finishVisit.hidden=state.stage!=='explore'||state.route!=='onsite'||state.atNodeTwo||!!state.reviewReturnStage||!!data.active||!allDone();finishVisit.disabled=!!blocked;
+  let finishVisit=$('finishFieldVisit');if(!finishVisit){finishVisit=document.createElement('button');finishVisit.id='finishFieldVisit';finishVisit.className='story-text-link';finishVisit.textContent='结束现场观察，整理记录 ›';finishVisit.onclick=()=>finishFieldVisit(finishVisit);$('explorePanel').append(finishVisit);}finishVisit.hidden=state.stage!=='explore'||state.route!=='onsite'||state.atNodeTwo||!!state.reviewReturnStage||!!data.active||!allDone();finishVisit.disabled=!!blocked;
   if(photoMode&&viewingPhoto)state.albumIndex=['','bottle','marks','wear'].indexOf(data.active);
   document.body.dataset.route=state.route||'';
   $('photoCompactClock').textContent=state.atNodeTwo?'第四天':'第一至三天';
@@ -148,6 +148,8 @@
  }
  function render(){
   window.MessageSound?.setActive(true);
+  if(['deliveryPreparation','delivery','feedback'].includes(state.stage))window.MessageSound?.warmChat();
+  if(['productionAfternoon','deliveryPreparation','delivery'].includes(state.stage))window.MessageSound?.warmDelivery();
   window.MessageSound?.setOldHouse?.(state.stage==='explore'&&state.route==='onsite'&&!state.atNodeTwo&&!state.reviewReturnStage);
   const stage=state.stage,opening=isDeskOpening(),exploring=stage==='explore',summing=stage==='summary';$('deskView').hidden=exploring||summing;$('exploreView').hidden=!exploring;$('summaryView').hidden=!summing;
   document.body.dataset.stage=stage;let recovery=$('deliveryRecovery');if(!recovery){recovery=document.createElement('p');recovery.id='deliveryRecovery';recovery.setAttribute('role','status');document.querySelector('main').prepend(recovery);}recovery.hidden=!(state.deliveryRecovery&&stage==='delivery'&&state.nodeThree.deliverySent===false);recovery.textContent='交付状态尚未完成，已返回交付页面。之前的分镜和回应记录仍保留。';
@@ -171,6 +173,7 @@
   if(stage==='routeIntro'){$('routeHeading').textContent=state.route==='ai'?'照片陆续发来':'约好一次到访';$('routeDescription').textContent=state.route==='ai'?'第一批照片和说明发来了。接下来的三天，你从这些材料里了解老屋，把不清楚的问题留在消息里，等待委托方回复。':'第一天，你和委托方协调好到访。第二天上午，你来到老屋，观察留下的物件，也向老人问起它们的来历。';$('enterExplore').textContent='继续 ›';
    const route=state.route;
    explorationImage()?.done.then(ready=>{if(ready&&state.route===route)window.VideoExploration.warm(route);});
+   if(route==='onsite')window.VideoWorkspaceLighting.warmReturn();
   }
   if(exploring)$('softClose').textContent=state.route==='ai'?'返回照片':'返回全景';
   if(stage==='materialWrap')$('materialWrapText').textContent=timing.narrative;
@@ -199,6 +202,18 @@
  $('home').onclick=async()=>{if($('home').disabled)return;closeMaterials(false);await window.VideoExploration.close();location.href='../../index.html#opened';};
  document.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{if(state.route)return;state.route=b.dataset.route;state.exploration={route:state.route,completed:[],drafts:{},light:'day',active:null,step:-1,photo:false,busy:false};window.VideoExploration.load(state.exploration,state.route);go('routeIntro');window.MascotInteraction?.confirm('smile');});
  const assets=window.VideoSceneAssets;
+ async function finishFieldVisit(button){
+  if(!allDone()||state.exploration.active||state.stage!=='explore')return;
+  const night=assets?.get(window.VideoWorkspaceLighting.source({...state,stage:'materialWrap'}),'high');
+  if(night&&!night.ready){
+   const scene=$('exploreView').querySelector('.scene-window');
+   button.disabled=true;assets.status(scene,'正在准备工作室画面…');
+   const ready=await night.done;button.disabled=false;
+   assets.status(scene,ready?'':'工作室画面暂未加载成功，请再试一次。');
+   if(!ready||state.stage!=='explore'||state.exploration.active)return;
+  }
+  go('materialWrap');
+ }
  function explorationImage(){
   return assets?.get(window.VideoWorkspaceLighting.source({...state,stage:'explore'}),'high');
  }

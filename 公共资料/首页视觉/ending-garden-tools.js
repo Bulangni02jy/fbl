@@ -3,6 +3,10 @@ window.EndingGardenTools = (frame, channel, { restart, home }) => {
   overlay.className = 'centered-scene-frame garden-frame garden-overlay';
   const actorSlot = document.createElement('div');
   actorSlot.className = 'garden-actor-slot garden-inherited-mascot';
+  const status = document.createElement('p');
+  status.className = 'garden-opening-status';
+  status.setAttribute('role','status');
+  status.textContent = '正在打开建议…';
   const nav = document.createElement('nav');
   nav.className = 'home-functions garden-functions';
   nav.setAttribute('aria-label', '尾页功能');
@@ -17,7 +21,7 @@ window.EndingGardenTools = (frame, channel, { restart, home }) => {
     <button type="button" data-garden-action="back">返回回顾</button>
     <button type="button" data-garden-action="restart">重新开始</button>
     <button type="button" data-garden-action="home">返回入口</button>`;
-  overlay.append(actorSlot, nav);
+  overlay.append(actorSlot, nav, status);
 
   const soundButton = nav.querySelector('[data-message-sound]');
   const setSoundLabel = () => {
@@ -37,6 +41,7 @@ window.EndingGardenTools = (frame, channel, { restart, home }) => {
     if (!action) return;
     if (action === 'restart') return restart();
     if (action === 'home') return home();
+    if (action === 'back' && frame.parentElement.dataset.ready === 'false') return frame.parentElement.dispatchEvent(new Event('garden-cancel'));
     frame.contentWindow?.postMessage({channel, type: 'control', action}, location.protocol === 'file:' ? '*' : location.origin);
   });
   function setSpeech(amount) {
@@ -46,5 +51,25 @@ window.EndingGardenTools = (frame, channel, { restart, home }) => {
     overlay.dataset.curtainPhase=phase;
     if (phase === 'closing' || phase === 'closed') setSpeech(0);
   }
-  return {overlay, actorSlot, setPaused, setSpeech, setCurtain, home};
+  function setReady(ready) {
+    frame.parentElement.dataset.ready=String(ready);
+    frame.setAttribute('aria-hidden',String(!ready));
+  }
+  return {overlay, actorSlot, setPaused, setSpeech, setCurtain, setReady, home};
 };
+
+{
+  const warmed = new Map();
+  window.EndingGardenTools.warm = source => {
+    const root = new URL('assets/images/ui/ending-garden/', new URL(source, location.href));
+    for (const name of ['background-web-v1.webp','actor-web-v1.webp']) {
+      const url = new URL(name,root).href;
+      if (warmed.has(url)) continue;
+      const image = new Image();
+      image.fetchPriority = 'low';
+      image.onerror = () => warmed.delete(url);
+      image.src = url;
+      warmed.set(url,image);
+    }
+  };
+}

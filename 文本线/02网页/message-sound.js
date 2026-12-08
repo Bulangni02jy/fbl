@@ -194,6 +194,11 @@
   }
 
   window.MessageSound = {
+    warmChat() {
+      if (!enabled || editorSend.preload === 'auto') return;
+      editorSend.preload = 'auto';
+      editorSend.load();
+    },
     enabled: () => enabled,
     volume: () => volume,
     setActive(value) { active = value; syncMusic(); },

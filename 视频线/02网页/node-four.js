@@ -11,13 +11,14 @@
   if(patch.revealed===2&&before.revealed===1)window.VideoMascotMotion?.attention('feedback-memory');
   api.update(patch);
   const state=api.getState(),after=state.nodeFour;
+  const audible=state.stage==='feedback'&&after.view==='chat'&&!document.body.classList.contains('desk-paused');
+  if(audible&&!before.choice&&after.choice)window.MessageSound?.playCustomerSend();
+  else if(audible&&(timedReply||(!before.noticeRead&&after.noticeRead)||after.revealed>before.revealed||(!before.disclosureRead&&after.disclosureRead)))window.MessageSound?.play();
   render(state);
-  if(state.stage!=='feedback'||after.view!=='chat'||document.body.classList.contains('desk-paused'))return;
+  if(!audible)return;
   if(!before.choice&&after.choice){
-   window.MessageSound?.playCustomerSend();
    window.MascotInteraction?.confirm('wink');
   }
-  else if(timedReply||(!before.noticeRead&&after.noticeRead)||after.revealed>before.revealed||(!before.disclosureRead&&after.disclosureRead))window.MessageSound?.play();
  }
  function view(mode){if(chat)api.update({scroll:chat.scrollTop});update({view:mode});}
  function renderReadingSteps(s,count){

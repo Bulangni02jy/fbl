@@ -8,7 +8,7 @@
  function warmWorkspace(){
   const blinds='assets/ui/window-blinds/';
   const images=['../03素材与提示词/影像/场景光照V04/studio_morning_v04.webp',...[
-   'WB-01_fixed-window-frame.webp','WB-02_closed-slats-body.webp','WB-03_open-stacked-slats.webp','WB-04_pull-cord-handle.webp'
+   'WB-01_fixed-window-frame-web-v2.webp','WB-02_closed-slats-body-web-v2.webp','WB-03_open-stacked-slats-web-v2.webp','WB-04_pull-cord-handle.webp'
   ].map(file=>blinds+file)];
   const pending=images.map(src=>window.VideoSceneAssets?.get(src).done);
   Promise.allSettled(pending).then(()=>window.warmOpeningScore?.());

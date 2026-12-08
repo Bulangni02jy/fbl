@@ -47,8 +47,11 @@
   const request=++imageRequest;
   const pending=assets?[source].flat().map(url=>assets.get(url,'high')).filter(entry=>!entry.ready):[];
   if(!pending.length){assets?.status(noticeHost,'');action();return Promise.resolve(true);}
-  assets.status(noticeHost,'正在加载画面…');
+  const noticeTimer=setTimeout(()=>{
+   if(request===imageRequest)assets.status(noticeHost,'正在加载画面…');
+  },180);
   return Promise.all(pending.map(entry=>entry.done)).then(results=>{
+   clearTimeout(noticeTimer);
    if(request!==imageRequest)return false;
    const ready=results.every(Boolean);
    assets.status(noticeHost,ready?'':'画面暂未加载成功，请再点一次重试。');
@@ -173,7 +176,13 @@
    light=route==='ai'?'day':(Object.hasOwn(bg,data.light)?data.light:'day');render();
    if(clues[data.active])return openSoft(data.active,data);
   },snapshot,close:closeSoft,
-  warm(kind){for(const id of Object.keys(clues))assets?.get(objectImage(id,kind));},
+  warm(kind){
+   for(const id of Object.keys(clues))assets?.get(objectImage(id,kind));
+   if(kind==='onsite'){
+    assets?.get(objectImage('marks',kind,{id:'flowers'}));
+    window.VideoFieldVoice?.warmFirstLines();
+   }
+  },
   open:id=>openSoft(id),review:id=>{if(clues[id]&&states[route][id])return openSoft(id);}
  };
  render();

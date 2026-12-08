@@ -59,8 +59,8 @@ function warmOpeningRoom() {
   openingRoomWarmed = true;
   const blinds = 'assets/images/ui/window-blinds/layers/';
   for (const image of [sceneBaseImage, sceneBackgrounds.morning.light,
-    blinds + 'WB-02_closed-slats-body.webp', blinds + 'WB-01_fixed-window-frame.webp',
-    blinds + 'WB-03_open-stacked-slats.webp',
+    blinds + 'WB-02_closed-slats-body-web-v2.webp', blinds + 'WB-01_fixed-window-frame-web-v2.webp',
+    blinds + 'WB-03_open-stacked-slats-web-v2.webp',
     blinds + 'WB-04_pull-cord-handle.webp']) {
     const preload = document.createElement('link');
     preload.rel = 'preload';
@@ -385,12 +385,12 @@ function renderText() {
       <div class="experience-shell"><div class="story-layout"><div class="story-canvas">
         <div class="scene-window is-${state.storyStep} ${!state.openingComplete ? 'is-opening' : ''} ${state.activeObject ? 'has-object-plane' : ''} ${state.hotspotHintVisible ? 'show-hotspot-hint' : ''} ${state.paused ? 'is-paused' : ''}" data-scene-time="${state.sceneTime}" data-cup-level="${sceneBackgrounds[state.sceneTime].cupLevel}" data-transition-mode="${state.fadeMode}" data-night-holding="${state.nightHolding}" role="group" aria-label="${state.backgroundTransitioning ? `${sceneBackgrounds[state.previousSceneTime].label}逐渐过渡至` : ''}${sceneBackgrounds[state.sceneTime].label}的写作空间">
           ${sceneBackgroundHtml}${computerLightHtml}${timeIntroHtml}${hotspotsHtml}${MASCOT_SYSTEM.render(getMascotContext())}${renderObjectPlane()}
-          <img class="blind-layer blind-layer--open" src="assets/images/ui/window-blinds/layers/WB-03_open-stacked-slats.webp" alt="" aria-hidden="true">
+          <img class="blind-layer blind-layer--open" src="assets/images/ui/window-blinds/layers/WB-03_open-stacked-slats-web-v2.webp" alt="" aria-hidden="true">
           <div class="pause-shutter ${!state.openingComplete || state.paused ? 'is-active' : ''} ${state.paused ? 'is-paused-state' : 'is-entry-state'}" aria-hidden="${!state.openingComplete || state.paused ? 'false' : 'true'}">
-            <img src="assets/images/ui/window-blinds/layers/WB-02_closed-slats-body.webp" alt="">
+            <img src="assets/images/ui/window-blinds/layers/WB-02_closed-slats-body-web-v2.webp" alt="">
             ${state.paused ? `<div class="pause-message" role="status"><strong>已暂停</strong><span>再次拉动右侧拉绳继续</span></div>` : ''}
           </div>
-          <img class="blind-layer blind-layer--frame" src="assets/images/ui/window-blinds/layers/WB-01_fixed-window-frame.webp" alt="" aria-hidden="true">
+          <img class="blind-layer blind-layer--frame" src="assets/images/ui/window-blinds/layers/WB-01_fixed-window-frame-web-v2.webp" alt="" aria-hidden="true">
           <button class="blind-cord-control" data-action="toggle-pause" type="button" aria-label="${!state.openingComplete ? '拉动百叶窗，打开书房' : state.paused ? '拉动百叶窗，继续体验' : '拉动百叶窗，暂停体验'}" aria-pressed="${state.paused}" ${state.blindTransitioning || (!state.openingComplete && !state.briefingDismissed) ? 'disabled' : ''}>
             <img class="blind-cord" src="assets/images/ui/window-blinds/layers/WB-04_pull-cord-handle.webp" alt="">
           </button>
@@ -1575,6 +1575,7 @@ function render() {
     ? [4, 3, 2, 1].find(node => ['A', 'B'].includes(state.selections[node])) || 0
     : 0;
   window.MessageSound?.setMusicStage?.(musicStage);
+  if(state.view==='text'&&state.openingComplete&&getEntry()?.node>=2)window.MessageSound?.warmChat();
   window.MessageSound?.setActive(state.view === 'home' || state.view === 'text');
   TextPerception.save();
   ensurePressureTimer();

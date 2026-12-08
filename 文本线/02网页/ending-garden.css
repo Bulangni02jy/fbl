@@ -25,7 +25,7 @@ button{font:inherit;font-size:clamp(12px,1cqw,16px);cursor:pointer;color:#72658b
 
 /* Match the homepage's blue-violet ambient surround and complete-frame fit. */
 body{isolation:isolate;background:#b7b9d5}
-body::before{content:"";position:fixed;inset:-100px;z-index:-2;pointer-events:none;background:url('../../公共资料/首页视觉/小花海_构图草案_v19.png') center/cover no-repeat;filter:blur(65px) saturate(.72) brightness(.88)}
+body::before{content:"";position:fixed;inset:-100px;z-index:-2;pointer-events:none;background:url('assets/images/ui/ending-garden/surround-web-v1.webp') center/cover no-repeat;filter:blur(65px) saturate(.72) brightness(.88)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:#c3c4df26}
 .garden-embedded .controls > button { display:none; }
 

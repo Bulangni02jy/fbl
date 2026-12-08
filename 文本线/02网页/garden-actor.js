@@ -53,11 +53,11 @@
   ctx.rotate((active?.010*Math.sin(t*2*Math.PI/6.5):0)+rock);
   ctx.scale(1-.0015*breath,1+.004*breath);ctx.drawImage(gl?layer:image,-543,-1350);ctx.restore();
  }
- function tick(now){const dt=Math.min(.06,(now-last)/1000);last=now;if(ready&&playing&&!external&&!document.hidden&&!still){t+=dt;if(touch){touchTime+=dt;if(touchTime>=1)touch=null;}faceValues=faceValues.map((value,index)=>value+(faceTarget[index]-value)*(reduced?1:1-Math.exp(-dt*22)));draw();}requestAnimationFrame(tick);}
+ function tick(now){const dt=Math.min(.06,(now-last)/1000);last=now;if(ready&&playing&&!canvas.parentElement.hidden&&!external&&!document.hidden&&!still){t+=dt;if(touch){touchTime+=dt;if(touchTime>=1)touch=null;}faceValues=faceValues.map((value,index)=>value+(faceTarget[index]-value)*(reduced?1:1-Math.exp(-dt*22)));draw();}requestAnimationFrame(tick);}
  const faceControl=window.MascotInteraction?.attachGarden(canvas.parentElement,
   part=>{if(ready&&playing){touch=part;touchTime=0;}},
   gl?level=>{faceTarget=facePoses[level];}:null);
  window.GardenActor={setPaused(value){playing=!value;},restart(){t=0;touch=null;faceControl?.reset();faceValues=[...faceTarget];last=performance.now();draw();},setSpeaking(value){speechEnabled=value;},snapshot:()=>({ready,t,playing,speechEnabled,webgl:!!gl})};
  window.ContinuousMascot={seek(value){external=true;t=value;draw();},resume(){external=false;playing=true;last=performance.now();},snapshot:()=>({ready,t,playing,still,webgl:!!gl,error:gl?gl.getError():0})};
- image.onload=()=>{if(gl)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);ready=true;canvas.parentElement.classList.add('live');draw();};image.src=window.ContinuousMascotSource;requestAnimationFrame(tick);
+ image.onload=()=>{if(gl)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);ready=true;canvas.parentElement.classList.add('live');draw();};image.src=window.ContinuousMascotSource||canvas.parentElement.querySelector('.actor-static').src;requestAnimationFrame(tick);
 })();
